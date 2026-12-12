@@ -1,0 +1,81 @@
+{
+  "schema_version": 2,
+  "evidence_settings_version": 4,
+  "studio": {
+    "presentation": "neutral",
+    "floor_color": [
+      0.025,
+      0.032,
+      0.045,
+      1.0
+    ],
+    "light_powers": [
+      8.227718090037772,
+      3.291087236015109,
+      12.341577135056658
+    ],
+    "camera_distance": 0.32986599057912824,
+    "ortho_scale": 0.20795899406075477,
+    "floor_size": 28.683999180793762,
+    "floor_offset": 0.0008605199754238129,
+    "clip_start": 0.00014341999590396882,
+    "clip_end": 143.4199959039688
+  },
+  "requested_presentation": "neutral",
+  "subject_luminance_hint": 0.32520495566679647,
+  "render_engine": "BLENDER_EEVEE",
+  "view_transform": "AgX",
+  "exposure": 0.0,
+  "input": "F:\\Projects\\Mods\\Schedule1\\Drip\\Art\\Sponge.blend",
+  "blender_version": "5.3.1",
+  "resolution": 256,
+  "requested_views": [
+    "perspective",
+    "front",
+    "back",
+    "left",
+    "right",
+    "top"
+  ],
+  "evidence_scope": "full_multiview",
+  "focus_objects": [],
+  "geometry_hidden_for_focus": false,
+  "underside_floor_hidden": false,
+  "material_mode": "source",
+  "hidden_objects": [],
+  "head_texture": null,
+  "bounds": {
+    "min": [
+      -0.07171,
+      -0.042822,
+      -0.024
+    ],
+    "max": [
+      0.07171,
+      0.042822,
+      0.02318
+    ],
+    "dimensions": [
+      0.14342,
+      0.085644,
+      0.04718
+    ]
+  },
+  "views": [
+    "F:\\Projects\\Mods\\Schedule1\\Drip\\Art\\SpongeViews\\perspective.png",
+    "F:\\Projects\\Mods\\Schedule1\\Drip\\Art\\SpongeViews\\front.png",
+    "F:\\Projects\\Mods\\Schedule1\\Drip\\Art\\SpongeViews\\back.png",
+    "F:\\Projects\\Mods\\Schedule1\\Drip\\Art\\SpongeViews\\left.png",
+    "F:\\Projects\\Mods\\Schedule1\\Drip\\Art\\SpongeViews\\right.png",
+    "F:\\Projects\\Mods\\Schedule1\\Drip\\Art\\SpongeViews\\top.png"
+  ],
+  "contact_sheet": "F:\\Projects\\Mods\\Schedule1\\Drip\\Art\\SpongeViews\\contact_sheet.png",
+  "animation_frames": [],
+  "animation_contact_sheet": null,
+  "animation_views": {
+    "perspective": {
+      "frames": [],
+      "contact_sheet": null
+    }
+  }
+}

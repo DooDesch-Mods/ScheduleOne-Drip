@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.3.4</Version>
+    <Backend>il2cpp</Backend>
+    <Lib>../Workspace/lib/il2cpp</Lib>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Art/Film/**/*.cs" />
+    <EmbeddedResource Include="Art/dripfilm" />
+    <Reference Include="$(Lib)/melonloader/UnityEngine.Il2CppAssetBundleManager.dll" Private="false" />
+    <EmbeddedResource Include="Art/Scrub.wav" />
+    <EmbeddedResource Include="Art/Drip.mesh;Art/Wrap.png;Art/Icon.png" />
+    <EmbeddedResource Include="Art/Sponge.mesh;Art/Foam.png;Art/Sponge.png" />
+    <Reference Include="$(Lib)/melonloader/MelonLoader.dll;$(Lib)/melonloader/Il2CppInterop.Runtime.dll;$(Lib)/s1api/S1API.Il2Cpp.MelonLoader.dll;$(Lib)/game/Assembly-CSharp.dll;$(Lib)/game/Il2Cpp*.dll;$(Lib)/game/UnityEngine.*Module.dll">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

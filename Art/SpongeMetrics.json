@@ -1,0 +1,685 @@
+{
+  "actions": [],
+  "blender": {
+    "background": true,
+    "build_hash": "6dba84d904e6",
+    "version": "5.3.1",
+    "version_tuple": [
+      5,
+      3,
+      1
+    ]
+  },
+  "hard_gate_pass": true,
+  "input": "F:\\Projects\\Mods\\Schedule1\\Drip\\Art\\Sponge.blend",
+  "issues": [],
+  "material_details": [
+    {
+      "image_texture_nodes": 0,
+      "images": [],
+      "name": "Deep teal scrub",
+      "node_count": 2,
+      "use_nodes": true
+    },
+    {
+      "image_texture_nodes": 1,
+      "images": [
+        "Foam.png"
+      ],
+      "name": "Honey foam",
+      "node_count": 3,
+      "use_nodes": true
+    },
+    {
+      "image_texture_nodes": 0,
+      "images": [],
+      "name": "Seafoam",
+      "node_count": 2,
+      "use_nodes": true
+    },
+    {
+      "image_texture_nodes": 0,
+      "images": [],
+      "name": "Stencil",
+      "node_count": 2,
+      "use_nodes": true
+    }
+  ],
+  "materials": [
+    "Deep teal scrub",
+    "Honey foam",
+    "Seafoam",
+    "Stencil"
+  ],
+  "meshes": [
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Grip",
+      "degenerate_faces": 0,
+      "edges": 1824,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Honey foam"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Grip",
+      "non_manifold_edges": 0,
+      "polygons": 866,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.997691,
+      "smooth_polygons": 864,
+      "source_polygons": 866,
+      "source_vertices": 960,
+      "triangles": 1916,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 960,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.07171,
+          -0.042822,
+          -0.0063
+        ],
+        [
+          0.07171,
+          0.042822,
+          0.023
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Mint seam",
+      "degenerate_faces": 0,
+      "edges": 672,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Seafoam"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Mint seam",
+      "non_manifold_edges": 0,
+      "polygons": 290,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.993103,
+      "smooth_polygons": 288,
+      "source_polygons": 290,
+      "source_vertices": 384,
+      "triangles": 764,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 384,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.071,
+          -0.042398,
+          -0.0112
+        ],
+        [
+          0.071,
+          0.042398,
+          -0.006
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Scour",
+      "degenerate_faces": 0,
+      "edges": 864,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Deep teal scrub"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Scour",
+      "non_manifold_edges": 0,
+      "polygons": 386,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.994819,
+      "smooth_polygons": 384,
+      "source_polygons": 386,
+      "source_vertices": 480,
+      "triangles": 956,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 480,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.071,
+          -0.042398,
+          -0.024
+        ],
+        [
+          0.071,
+          0.042398,
+          -0.011
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Smile",
+      "degenerate_faces": 0,
+      "edges": 198,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Stencil"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Smile",
+      "non_manifold_edges": 0,
+      "polygons": 68,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.970588,
+      "smooth_polygons": 66,
+      "source_polygons": 68,
+      "source_vertices": 132,
+      "triangles": 260,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 132,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.020923,
+          -0.019,
+          0.0229
+        ],
+        [
+          0.020923,
+          -0.00709,
+          0.02318
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Star L",
+      "degenerate_faces": 0,
+      "edges": 24,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Stencil"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Star L",
+      "non_manifold_edges": 0,
+      "polygons": 10,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.8,
+      "smooth_polygons": 8,
+      "source_polygons": 10,
+      "source_vertices": 16,
+      "triangles": 28,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 16,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.035,
+          -0.004,
+          0.0229
+        ],
+        [
+          -0.011,
+          0.024,
+          0.02318
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Star R",
+      "degenerate_faces": 0,
+      "edges": 24,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Stencil"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Star R",
+      "non_manifold_edges": 0,
+      "polygons": 10,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.8,
+      "smooth_polygons": 8,
+      "source_polygons": 10,
+      "source_vertices": 16,
+      "triangles": 28,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 16,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          0.011,
+          -0.004,
+          0.0229
+        ],
+        [
+          0.035,
+          0.024,
+          0.02318
+        ]
+      ],
+      "zero_length_edges": 0
+    }
+  ],
+  "objects": [
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hidden_render": false,
+      "location": [
+        -0.3,
+        -0.4,
+        0.4
+      ],
+      "name": "Area",
+      "parent": null,
+      "rotation_euler": [
+        0.896055,
+        -0.0,
+        -0.643501
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "LIGHT"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hidden_render": false,
+      "location": [
+        0.3,
+        0.17,
+        0.3
+      ],
+      "name": "Area.001",
+      "parent": null,
+      "rotation_euler": [
+        0.854793,
+        0.0,
+        2.086345
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "LIGHT"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hidden_render": false,
+      "location": [
+        0.1,
+        -0.25,
+        -0.25
+      ],
+      "name": "Area.002",
+      "parent": null,
+      "rotation_euler": [
+        2.319124,
+        -0.0,
+        0.380506
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "LIGHT"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hidden_render": false,
+      "location": [
+        0.23,
+        -0.52,
+        0.47
+      ],
+      "name": "Camera",
+      "parent": null,
+      "rotation_euler": [
+        0.880045,
+        0.0,
+        0.416439
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "CAMERA"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.14342,
+        0.085644,
+        0.0293
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Grip",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.142,
+        0.084796,
+        0.0052
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Mint seam",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.142,
+        0.084796,
+        0.013
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Scour",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.041846,
+        0.01191,
+        0.00028
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Smile",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.024,
+        0.028,
+        0.00028
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Star L",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.024,
+        0.028,
+        0.00028
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Star R",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    }
+  ],
+  "scene": {
+    "bounds": {
+      "dimensions": [
+        0.14342,
+        0.085644,
+        0.04718
+      ],
+      "max": [
+        0.07171,
+        0.042822,
+        0.02318
+      ],
+      "min": [
+        -0.07171,
+        -0.042822,
+        -0.024
+      ]
+    },
+    "fps": 24.0,
+    "frame_end": 250,
+    "frame_start": 1,
+    "name": "Scene"
+  },
+  "schema_version": 3,
+  "totals": {
+    "actions": 0,
+    "armatures": 0,
+    "bones": 0,
+    "boundary_edges": 0,
+    "cameras": 1,
+    "constraints": 0,
+    "degenerate_faces": 0,
+    "edges": 3606,
+    "flat_polygons": 12,
+    "geometry_nodes_modifiers": 0,
+    "images": 2,
+    "invalid_vertices": 0,
+    "isolated_vertices": 0,
+    "lights": 3,
+    "materials": 4,
+    "mesh_objects": 6,
+    "missing_material_faces": 0,
+    "node_materials": 4,
+    "non_manifold_edges": 0,
+    "objects": 10,
+    "polygons": 1630,
+    "refinement_modifiers": 0,
+    "rigid_body_objects": 0,
+    "shape_keys": 0,
+    "simulation_modifiers": 0,
+    "smooth_polygons": 1618,
+    "textured_materials": 1,
+    "triangles": 3952,
+    "uv_mapped_meshes": 6,
+    "vertices": 1988,
+    "weighted_meshes": 0,
+    "wire_edges": 0,
+    "zero_length_edges": 0
+  }
+}

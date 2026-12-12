@@ -1,0 +1,29 @@
+# Build output
+bin/
+obj/
+
+# IDE
+.vs/
+.idea/
+*.user
+
+# AI tooling state and local notes
+.claude/
+_drafts/
+
+# Tool output
+*.log
+__pycache__/
+*.blend1
+
+# Unity project cache of the water shader bundle
+Art/Film/Library/
+Art/Film/Logs/
+Art/Film/Output/
+Art/Film/UserSettings/
+Art/Film/Temp/
+
+# Packaging output
+release/
+nexus/
+*.zip

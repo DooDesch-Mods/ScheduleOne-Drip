@@ -1,0 +1,1211 @@
+{
+  "actions": [],
+  "blender": {
+    "background": true,
+    "build_hash": "02f0899d78e3",
+    "version": "5.3.0",
+    "version_tuple": [
+      5,
+      3,
+      0
+    ]
+  },
+  "hard_gate_pass": true,
+  "input": "F:\\Projects\\Mods\\Schedule1\\Drip\\Art\\Drip.blend",
+  "issues": [],
+  "material_details": [
+    {
+      "image_texture_nodes": 0,
+      "images": [],
+      "name": "Blackberry",
+      "node_count": 2,
+      "use_nodes": true
+    },
+    {
+      "image_texture_nodes": 0,
+      "images": [],
+      "name": "Brushed aluminium",
+      "node_count": 2,
+      "use_nodes": true
+    },
+    {
+      "image_texture_nodes": 0,
+      "images": [],
+      "name": "Porcelain",
+      "node_count": 2,
+      "use_nodes": true
+    },
+    {
+      "image_texture_nodes": 0,
+      "images": [],
+      "name": "Wet pigment",
+      "node_count": 2,
+      "use_nodes": true
+    },
+    {
+      "image_texture_nodes": 1,
+      "images": [
+        "Wrap.png"
+      ],
+      "name": "Wrap",
+      "node_count": 3,
+      "use_nodes": true
+    }
+  ],
+  "materials": [
+    "Blackberry",
+    "Brushed aluminium",
+    "Porcelain",
+    "Wet pigment",
+    "Wrap"
+  ],
+  "meshes": [
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Actuator",
+      "degenerate_faces": 0,
+      "edges": 1248,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Wet pigment"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Actuator",
+      "non_manifold_edges": 0,
+      "polygons": 578,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.99654,
+      "smooth_polygons": 576,
+      "source_polygons": 578,
+      "source_vertices": 672,
+      "triangles": 1340,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 672,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.01012,
+          -0.01012,
+          0.097
+        ],
+        [
+          0.01012,
+          0.01012,
+          0.1108
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Aperture",
+      "degenerate_faces": 0,
+      "edges": 96,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Blackberry"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Aperture",
+      "non_manifold_edges": 0,
+      "polygons": 34,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.941176,
+      "smooth_polygons": 32,
+      "source_polygons": 34,
+      "source_vertices": 64,
+      "triangles": 124,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 64,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.00075,
+          0.0109,
+          0.10325
+        ],
+        [
+          0.00075,
+          0.0111,
+          0.10475
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Enamel",
+      "degenerate_faces": 0,
+      "edges": 192,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Wrap"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Enamel",
+      "non_manifold_edges": 0,
+      "polygons": 66,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.969697,
+      "smooth_polygons": 64,
+      "source_polygons": 66,
+      "source_vertices": 128,
+      "triangles": 252,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 128,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.033,
+          -0.033,
+          -0.076
+        ],
+        [
+          0.033,
+          0.033,
+          0.076
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Gasket",
+      "degenerate_faces": 0,
+      "edges": 448,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Blackberry"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Gasket",
+      "non_manifold_edges": 0,
+      "polygons": 194,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.989691,
+      "smooth_polygons": 192,
+      "source_polygons": 194,
+      "source_vertices": 256,
+      "triangles": 508,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 256,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.0113,
+          -0.0113,
+          0.0917
+        ],
+        [
+          0.0113,
+          0.0113,
+          0.0931
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Jet",
+      "degenerate_faces": 0,
+      "edges": 160,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Porcelain"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Jet",
+      "non_manifold_edges": 0,
+      "polygons": 66,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.969697,
+      "smooth_polygons": 64,
+      "source_polygons": 66,
+      "source_vertices": 96,
+      "triangles": 188,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 96,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.002,
+          0.0104,
+          0.102
+        ],
+        [
+          0.002,
+          0.011,
+          0.106
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Jet seat",
+      "degenerate_faces": 0,
+      "edges": 160,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Blackberry"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Jet seat",
+      "non_manifold_edges": 0,
+      "polygons": 66,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.969697,
+      "smooth_polygons": 64,
+      "source_polygons": 66,
+      "source_vertices": 96,
+      "triangles": 188,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 96,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.0031,
+          0.0085,
+          0.1009
+        ],
+        [
+          0.0031,
+          0.0105,
+          0.1071
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Paint ring",
+      "degenerate_faces": 0,
+      "edges": 704,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Wet pigment"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Paint ring",
+      "non_manifold_edges": 0,
+      "polygons": 322,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.993789,
+      "smooth_polygons": 320,
+      "source_polygons": 322,
+      "source_vertices": 384,
+      "triangles": 764,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 384,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.032,
+          -0.032,
+          0.0794
+        ],
+        [
+          0.032,
+          0.032,
+          0.0866
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Rolled foot",
+      "degenerate_faces": 0,
+      "edges": 960,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Brushed aluminium"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Rolled foot",
+      "non_manifold_edges": 0,
+      "polygons": 450,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.995556,
+      "smooth_polygons": 448,
+      "source_polygons": 450,
+      "source_vertices": 512,
+      "triangles": 1020,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 512,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.034,
+          -0.034,
+          -0.08
+        ],
+        [
+          0.034,
+          0.034,
+          -0.075
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Shoulder",
+      "degenerate_faces": 0,
+      "edges": 832,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Blackberry"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Shoulder",
+      "non_manifold_edges": 0,
+      "polygons": 386,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.994819,
+      "smooth_polygons": 384,
+      "source_polygons": 386,
+      "source_vertices": 448,
+      "triangles": 892,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 448,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.0319,
+          -0.0319,
+          0.078
+        ],
+        [
+          0.0319,
+          0.0319,
+          0.091
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Stem",
+      "degenerate_faces": 0,
+      "edges": 96,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Porcelain"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Stem",
+      "non_manifold_edges": 0,
+      "polygons": 34,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.941176,
+      "smooth_polygons": 32,
+      "source_polygons": 34,
+      "source_vertices": 64,
+      "triangles": 124,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 64,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.004,
+          -0.004,
+          0.093
+        ],
+        [
+          0.004,
+          0.004,
+          0.101
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Thumb pad",
+      "degenerate_faces": 0,
+      "edges": 336,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Blackberry"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Thumb pad",
+      "non_manifold_edges": 0,
+      "polygons": 146,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.986301,
+      "smooth_polygons": 144,
+      "source_polygons": 146,
+      "source_vertices": 192,
+      "triangles": 380,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 192,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.0076,
+          -0.0076,
+          0.1105
+        ],
+        [
+          0.0076,
+          0.0076,
+          0.1115
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Upper seam",
+      "degenerate_faces": 0,
+      "edges": 832,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Brushed aluminium"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Upper seam",
+      "non_manifold_edges": 0,
+      "polygons": 386,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.994819,
+      "smooth_polygons": 384,
+      "source_polygons": 386,
+      "source_vertices": 448,
+      "triangles": 892,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 448,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.034,
+          -0.034,
+          0.0758
+        ],
+        [
+          0.034,
+          0.034,
+          0.0795
+        ]
+      ],
+      "zero_length_edges": 0
+    },
+    {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "data_name": "Valve cup",
+      "degenerate_faces": 0,
+      "edges": 832,
+      "flat_polygons": 2,
+      "invalid_vertices": 0,
+      "isolated_vertices": 0,
+      "material_slots": [
+        "Brushed aluminium"
+      ],
+      "missing_material_faces": 0,
+      "modifiers": [],
+      "name": "Valve cup",
+      "non_manifold_edges": 0,
+      "polygons": 386,
+      "refinement_modifiers": [],
+      "shape_keys": 0,
+      "smooth_polygon_ratio": 0.994819,
+      "smooth_polygons": 384,
+      "source_polygons": 386,
+      "source_vertices": 448,
+      "triangles": 892,
+      "uv_layers": 1,
+      "vertex_groups": 0,
+      "vertices": 448,
+      "weighted_vertices": 0,
+      "wire_edges": 0,
+      "world_bounds": [
+        [
+          -0.0167,
+          -0.0167,
+          0.09
+        ],
+        [
+          0.0167,
+          0.0167,
+          0.0933
+        ]
+      ],
+      "zero_length_edges": 0
+    }
+  ],
+  "objects": [
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.02024,
+        0.02024,
+        0.0138
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Actuator",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0015,
+        0.0015,
+        0.0002
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.104
+      ],
+      "name": "Aperture",
+      "parent": null,
+      "rotation_euler": [
+        -1.570796,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hidden_render": false,
+      "location": [
+        -0.25,
+        -0.36,
+        0.28
+      ],
+      "name": "Area",
+      "parent": null,
+      "rotation_euler": [
+        1.025318,
+        -0.0,
+        -0.606988
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "LIGHT"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hidden_render": false,
+      "location": [
+        0.3,
+        -0.25,
+        0.04
+      ],
+      "name": "Area.001",
+      "parent": null,
+      "rotation_euler": [
+        1.504315,
+        -0.0,
+        0.876058
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "LIGHT"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hidden_render": false,
+      "location": [
+        0.1,
+        0.19,
+        0.3
+      ],
+      "name": "Area.002",
+      "parent": null,
+      "rotation_euler": [
+        0.643969,
+        -0.0,
+        2.657115
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "LIGHT"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.066,
+        0.066,
+        0.152
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Enamel",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0226,
+        0.0226,
+        0.0014
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Gasket",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.004,
+        0.004,
+        0.0006
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.104
+      ],
+      "name": "Jet",
+      "parent": null,
+      "rotation_euler": [
+        -1.570796,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0062,
+        0.0062,
+        0.002
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.104
+      ],
+      "name": "Jet seat",
+      "parent": null,
+      "rotation_euler": [
+        -1.570796,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.064,
+        0.064,
+        0.0072
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Paint ring",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hidden_render": false,
+      "location": [
+        0.13,
+        -0.55,
+        0.185
+      ],
+      "name": "Print review",
+      "parent": null,
+      "rotation_euler": [
+        1.276982,
+        -0.0,
+        0.232104
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "CAMERA"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.068,
+        0.068,
+        0.005
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Rolled foot",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0638,
+        0.0638,
+        0.013
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Shoulder",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.008,
+        0.008,
+        0.008
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Stem",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0152,
+        0.0152,
+        0.001
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Thumb pad",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.068,
+        0.068,
+        0.0037
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Upper seam",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    },
+    {
+      "action": null,
+      "collections": [
+        "Scene Collection"
+      ],
+      "dimensions": [
+        0.0334,
+        0.0334,
+        0.0033
+      ],
+      "hidden_render": false,
+      "location": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "name": "Valve cup",
+      "parent": null,
+      "rotation_euler": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "transform_is_finite": true,
+      "type": "MESH"
+    }
+  ],
+  "scene": {
+    "bounds": {
+      "dimensions": [
+        0.068,
+        0.068,
+        0.1915
+      ],
+      "max": [
+        0.034,
+        0.034,
+        0.1115
+      ],
+      "min": [
+        -0.034,
+        -0.034,
+        -0.08
+      ]
+    },
+    "fps": 24.0,
+    "frame_end": 250,
+    "frame_start": 1,
+    "name": "Scene"
+  },
+  "schema_version": 3,
+  "totals": {
+    "actions": 0,
+    "armatures": 0,
+    "bones": 0,
+    "boundary_edges": 0,
+    "cameras": 1,
+    "constraints": 0,
+    "degenerate_faces": 0,
+    "edges": 6896,
+    "flat_polygons": 26,
+    "geometry_nodes_modifiers": 0,
+    "images": 2,
+    "invalid_vertices": 0,
+    "isolated_vertices": 0,
+    "lights": 3,
+    "materials": 5,
+    "mesh_objects": 13,
+    "missing_material_faces": 0,
+    "node_materials": 5,
+    "non_manifold_edges": 0,
+    "objects": 17,
+    "polygons": 3114,
+    "refinement_modifiers": 0,
+    "rigid_body_objects": 0,
+    "shape_keys": 0,
+    "simulation_modifiers": 0,
+    "smooth_polygons": 3088,
+    "textured_materials": 1,
+    "triangles": 7564,
+    "uv_mapped_meshes": 13,
+    "vertices": 3808,
+    "weighted_meshes": 0,
+    "wire_edges": 0,
+    "zero_length_edges": 0
+  }
+}
