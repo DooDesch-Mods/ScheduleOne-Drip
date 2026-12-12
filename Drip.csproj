@@ -1,20 +1,53 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared release hardening: strip Release debug info and assembly identity, cuts AV false positives. -->
+  <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/Hardening.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/Hardening.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)Workspace/build/Hardening.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/Hardening.props')" />
+  <!-- CI checks out the shared Workspace repo as a SUBFOLDER of this project; compile only this mod's own source. -->
+  <ItemGroup>
+    <Compile Remove="Workspace/**/*.cs;Art/**/*.cs" />
+  </ItemGroup>
+  <!-- Generates DooDesch.ModVersion.Current. MUST come after the Workspace Remove. -->
+  <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/ModVersion.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/ModVersion.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)Workspace/build/ModVersion.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/ModVersion.props')" />
+  <!-- Where a build is allowed to install: the test copy by default. -->
+  <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/Deploy.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/Deploy.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)Workspace/build/Deploy.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/Deploy.props')" />
+  <!--
+    Drip - MelonLoader IL2CPP mod for Schedule I.
+    A spray can and a sponge: freehand graffiti on the world, saved with the game and synced in co-op.
+  -->
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.3.4</Version>
-    <Backend>il2cpp</Backend>
-    <Lib>../Workspace/lib/il2cpp</Lib>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Drip</RootNamespace>
+    <AssemblyName>Drip</AssemblyName>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <!-- NEVER bumped. The release version comes from the tag (Workspace/docs/RELEASE-PROCESS.md, "Versioning"). -->
+    <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
+    <NoWarn>$(NoWarn);MSB3277;MSB3245</NoWarn>
+    <WorkspaceLibPath Condition="'$(WorkspaceLibPath)' == ''">$(MSBuildThisFileDirectory)../Workspace/lib</WorkspaceLibPath>
+    <Lib>$(WorkspaceLibPath)/il2cpp</Lib>
   </PropertyGroup>
+  <!-- Dependency minimums from thunderstore/manifest.json, plus the shared localization (L10n.T). -->
+  <Import Project="$(WorkspaceLibPath)/../build/Requirements.props" Condition="Exists('$(WorkspaceLibPath)/../build/Requirements.props')" />
+
   <ItemGroup>
-    <Compile Remove="Art/Film/**/*.cs" />
-    <EmbeddedResource Include="Art/dripfilm" />
-    <Reference Include="$(Lib)/melonloader/UnityEngine.Il2CppAssetBundleManager.dll" Private="false" />
-    <EmbeddedResource Include="Art/Scrub.wav" />
-    <EmbeddedResource Include="Art/Drip.mesh;Art/Wrap.png;Art/Icon.png" />
-    <EmbeddedResource Include="Art/Sponge.mesh;Art/Foam.png;Art/Sponge.png" />
-    <Reference Include="$(Lib)/melonloader/MelonLoader.dll;$(Lib)/melonloader/Il2CppInterop.Runtime.dll;$(Lib)/s1api/S1API.Il2Cpp.MelonLoader.dll;$(Lib)/game/Assembly-CSharp.dll;$(Lib)/game/Il2Cpp*.dll;$(Lib)/game/UnityEngine.*Module.dll">
+    <Reference Include="$(Lib)/melonloader/MelonLoader.dll;$(Lib)/melonloader/0Harmony.dll;$(Lib)/melonloader/Il2CppInterop.Runtime.dll;$(Lib)/melonloader/UnityEngine.Il2CppAssetBundleManager.dll;$(Lib)/s1api/S1API.Il2Cpp.MelonLoader.dll;$(Lib)/game/Assembly-CSharp.dll;$(Lib)/game/Il2Cpp*.dll;$(Lib)/game/UnityEngine.*Module.dll">
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+
+  <!-- Models, textures, sound and the water shader bundle, embedded so the mod stays a single file. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Art/dripfilm;Art/Scrub.wav;Art/Drip.mesh;Art/Wrap.png;Art/Icon.png;Art/Sponge.mesh;Art/Foam.png;Art/Sponge.png" />
+  </ItemGroup>
+
+  <Target Name="PostBuild" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT'">
+    <Exec Condition="Exists('$(ModsDirectory)')"
+          Command="cmd /c if exist &quot;$(ModsDirectory)&quot; copy /Y &quot;$(TargetPath)&quot; &quot;$(ModsDirectory)&quot;"
+          ContinueOnError="true" />
+  </Target>
 </Project>

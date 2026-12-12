@@ -169,7 +169,7 @@ public sealed partial class Mod
             start=Time.time;
             return true;
         }
-        if(inv.EquippedItem?.Definition?.ID!=Id) throw new Exception("Test equip failed");
+        if(inv.EquippedItem?.Definition?.ID!=CanId) throw new Exception("Test equip failed");
         held = true;
         if(phase==1)
         {
