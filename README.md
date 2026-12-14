@@ -2,16 +2,32 @@
 
 > 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/drip](https://support.doodesch.de/drip).
 
+**Download:** [Nexus Mods](https://www.nexusmods.com/schedule1/mods/3434) · [Thunderstore](https://thunderstore.io/c/schedule-i/p/DooDesch/Drip/) · [GitHub Releases](https://github.com/DooDesch-Mods/ScheduleOne-Drip/releases)
+
 > Spray freehand graffiti on Hyland Point, let it run, and scrub it off again.
+
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Game](https://img.shields.io/badge/game-Schedule%20I-purple)
+![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3+-green)
+[![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/drip.svg)](https://polyfill.doomods.com/mod/drip)
+
+![Drip](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/header.jpg)
 
 ## Features
 
 - A spray can with three caps (Liner, Classic, Fat), any color and adjustable flow.
 - Heavy spots start to drip.
-- A sponge that wipes Drip paint off, with water and foam.
+- A sponge that wipes Drip paint off, with water and foam. The game's own graffiti stays.
 - Undo and redo your own strokes.
 - Paint is saved with the game and synced in co-op.
 - Text in English, German, Spanish, French, Italian, Japanese, Portuguese and Chinese.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Color, cap and flow picker](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/palette.jpg) | ![The sponge scrubbing paint off a wall](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/wash.jpg) |
+| ![A sprayed heart with drips](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/heart.jpg) | ![Spray can and sponge in the hardware store](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/shop.jpg) |
 
 ## Controls
 
@@ -32,9 +48,8 @@ Buy the **Drip Spray Can** ($35) and the **Drip Sponge** ($12) at a hardware sto
 ## Installation
 
 1. Install MelonLoader and S1API.
-2. Put `Drip.dll` into the game's `Mods` folder.
-
-In co-op, every player needs Drip.
+2. Install Drip with your mod manager, or put `Drip.dll` into the game's `Mods` folder.
+3. In co-op, every player needs Drip.
 
 ## For developers
 
@@ -42,8 +57,14 @@ In co-op, every player needs Drip.
 - `Art/` holds the sources of the embedded models, textures, sound and the water shader.
 - The Debug build adds the console commands `driphelp` and `dripgive`, and the probes in `Debug/`, selected by the `DRIP_PROBE` environment variable.
 
+## Community
+
+[![DooDesch Mods on Discord](https://mods.doodesch.de/img/card.svg)](https://mods.doodesch.de)
+
+Join the DooDesch Mods Discord: update pings, polls on what comes next, and playtests of new mods.
+
 ## License
 
-See [LICENSE.md](LICENSE.md).
+See [LICENSE.md](https://github.com/DooDesch-Mods/ScheduleOne-Drip/blob/main/LICENSE.md).
 
 This mod is written with help from generative AI tools (Anthropic Claude, OpenAI Codex).

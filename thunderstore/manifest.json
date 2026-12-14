@@ -1,6 +1,6 @@
 {
   "name": "Drip",
-  "version_number": "0.4.0",
+  "version_number": "1.0.0",
   "website_url": "https://github.com/DooDesch-Mods/ScheduleOne-Drip",
   "description": "Spray freehand graffiti in Schedule I, watch it drip, and scrub it off with a sponge. Saved with the game and synced in co-op.",
   "dependencies": [
