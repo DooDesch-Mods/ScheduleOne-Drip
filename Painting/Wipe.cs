@@ -21,8 +21,6 @@ sealed partial class Paint
         }
         active.Marks.Add((Key(surface), wipe));
         pending.Add(active);
-        changed = true;
-        saveAt = Time.unscaledTime + 1;
         return true;
     }
 

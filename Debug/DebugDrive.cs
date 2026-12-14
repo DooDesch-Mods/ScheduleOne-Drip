@@ -42,6 +42,7 @@ public sealed partial class Mod
         ref bool focus, ref bool request, ref bool palette, ref bool primary, ref Ray ray)
     {
         if (shopStep == 3) focus = true;
+        if (Time.time < wipeUntil) { focus = true; primary = true; palette = false; }
         TestControls(load, pc, ref focus, ref request, ref palette, ref primary, ref ray);
         if (gestureTest && load.TimeSinceGameLoaded > 4)
         {
@@ -67,20 +68,25 @@ public sealed partial class Mod
         var parts = (line ?? "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0) return false;
         string name = parts[0].ToLowerInvariant();
-        if (name != "driphelp" && name != "dripgive") return false;
+        if (name != "driphelp" && name != "dripgive" && name != "dripspray") return false;
         // One console entry reaches both SubmitCommand overloads.
         if (lastCommandFrame == Time.frameCount && lastCommand == line.Trim()) return true;
         lastCommandFrame = Time.frameCount;
         lastCommand = line.Trim();
         if (name == "driphelp")
         {
-            MelonLogger.Msg("[Debug] driphelp - this list. dripgive [sponge] - put the can or the sponge in your inventory.");
+            MelonLogger.Msg("[Debug] driphelp - this list. dripgive [sponge] - put the can or the sponge in your inventory. dripspray [wipe|mark|state] - test a game spray.");
             return true;
         }
         var mod = Melon<Mod>.Instance;
         if (!mod.registered || !PlayerSingleton<PlayerInventory>.InstanceExists)
         {
             MelonLogger.Warning("[Debug] dripgive: load a save first.");
+            return true;
+        }
+        if (name == "dripspray")
+        {
+            mod.SprayCommand(parts.Length > 1 ? parts[1].ToLowerInvariant() : "");
             return true;
         }
         string id = parts.Length > 1 && parts[1].Equals("sponge", StringComparison.OrdinalIgnoreCase) ? SpongeId : CanId;

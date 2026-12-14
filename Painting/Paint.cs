@@ -176,8 +176,6 @@ sealed partial class Paint : IDisposable
     readonly Texture2D texture;
     readonly string path;
     Stroke active;
-    bool changed;
-    float saveAt;
     public int Count => strokes.Count;
 
     public Paint(string folder)
@@ -235,8 +233,6 @@ sealed partial class Paint : IDisposable
         stroke.Marks.Add((Key(surface), mark));
         Draw(stroke, surface, mark, stroke.Order);
         pending.Add(stroke);
-        changed = true;
-        saveAt = Time.unscaledTime + 1;
         return stroke.Id;
     }
 
@@ -275,8 +271,6 @@ sealed partial class Paint : IDisposable
             Drop(last);
             redo.Push(last);
         }
-        changed = true;
-        saveAt = Time.unscaledTime + .5f;
     }
 
     void Replay(Stroke stroke, int order)
@@ -290,7 +284,6 @@ sealed partial class Paint : IDisposable
     {
         foreach (var part in dirty) part.Flush();
         dirty.Clear();
-        if (path != null && changed && Time.unscaledTime > saveAt) Save();
     }
 
     static void Write(BinaryWriter writer, Vector3 v)
@@ -299,9 +292,10 @@ sealed partial class Paint : IDisposable
     }
     static Vector3 Read(BinaryReader reader) => new(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
 
-    void Save()
+    // Called when the game saves, so paint is kept or lost together with the rest of the save.
+    public void Save()
     {
-        saveAt = Time.unscaledTime + 10;
+        if (path == null) return;
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         using (var w = new BinaryWriter(File.Create(path + ".tmp")))
         {
@@ -323,7 +317,7 @@ sealed partial class Paint : IDisposable
             }
         }
         File.Move(path + ".tmp", path, true);
-        changed = false;
+        MelonLoader.MelonLogger.Msg($"Drip saved {strokes.Count} strokes");
     }
 
     void Load()
@@ -387,7 +381,6 @@ sealed partial class Paint : IDisposable
     {
         ClearWater();
         Disconnect();
-        if (path != null && changed) Save();
         foreach (var stroke in strokes) stroke.Clear();
         Object.Destroy(ink); Object.Destroy(texture);
     }

@@ -208,6 +208,7 @@ public sealed partial class Mod
             if(paint.Count!=2) throw new Exception("Undo failed, count "+paint.Count);
             paint.Undo(true);
             paint.Flush();
+            paint.Save();
             paint.Dispose();
             paint=new Paint(folder);
             if(paint.Count!=3) throw new Exception("Reload failed");
