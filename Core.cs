@@ -38,7 +38,10 @@ public sealed partial class Mod : MelonMod
         listed = false;
         Hints(0);
         hintFailed = false;
+        goods.Clear();
+#if DEBUG
         hardware = null;
+#endif
         nextShop = 0;
         runs.Clear();
         wetPaint.Clear();

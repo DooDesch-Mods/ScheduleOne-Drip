@@ -15,6 +15,7 @@ public sealed partial class Mod
 
     void RegisterItems()
     {
+        goods.Clear();
         RegisterTool(CanId, "DripCan", L10n.T("Drip Spray Can"),
             L10n.T("Freehand spray paint. Hold right click for colors and caps."), CanPrice, "Icon.png");
         RegisterTool(SpongeId, "DripSponge", L10n.T("Drip Sponge"),
@@ -28,11 +29,11 @@ public sealed partial class Mod
             .CreateViewmodelEquippable(equippable)
             .WithViewmodelTransform(new Vector3(.15f, -.15f, .3f), Vector3.zero, Vector3.one)
             .WithInteraction(canInteract: false, canPickup: false).Build();
-        ItemCreator.CreateBuilder()
+        goods.Add(ItemCreator.CreateBuilder()
             .WithBasicInfo(id, name, description, S1API.Items.ItemCategory.Tools)
             .WithStackLimit(1).WithPricing(price, .4f)
             .WithLegalStatus(S1API.Items.LegalStatus.Legal)
-            .WithIcon(Icon(icon)).WithEquippable(eq).Build();
+            .WithIcon(Icon(icon)).WithEquippable(eq).Build());
         LoggerInstance.Msg("Registered " + id);
     }
 
