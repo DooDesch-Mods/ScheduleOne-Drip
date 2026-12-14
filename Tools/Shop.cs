@@ -1,55 +1,60 @@
-using Il2CppScheduleOne.UI.Shop;
 using Il2CppScheduleOne.ItemFramework;
-using Il2CppScheduleOne.DevUtilities;
-using Il2CppScheduleOne.Money;
-using Il2CppScheduleOne.PlayerScripts;
+using Il2CppScheduleOne.UI.Shop;
 using UnityEngine;
 
 namespace Drip;
 
 public sealed partial class Mod
 {
+    static readonly string[] HardwareStores = { "Handy Hank's Hardware", "Dan's Hardware" };
+    readonly List<S1API.Items.ItemDefinition> goods = new();
     bool listed;
     float nextShop;
+#if DEBUG
     ShopInterface hardware;
+#endif
 
     void ListInShops()
     {
         bool first = nextShop == 0;
         nextShop = Time.unscaledTime + 3;
-        var stores = ShopInterface.AllShops;
-        var names = new List<string>();
         try
         {
-            foreach (var shop in stores)
+            var shops = HardwareStores.Select(S1API.Shops.ShopManager.GetShopByName).Where(shop => shop != null).ToArray();
+            if (shops.Length == 0)
             {
-                if (shop == null) continue;
-                string name = shop.ShopCode + " " + shop.ShopName;
-                names.Add(name);
-                if (shop.ShopCode != "handy_hanks" && shop.ShopCode != "dans_hardware" &&
-                   !name.Contains("hardware", StringComparison.OrdinalIgnoreCase)) continue;
-                foreach (string id in new[] { CanId, SpongeId })
-                {
-                    if (shop.GetListing(id) != null) continue;
-                    var item = Il2CppScheduleOne.Registry.GetItem(id).TryCast<StorableItemDefinition>();
-                    item.ShopCategories ??= new();
-                    var entry = new ShopListing { Item = item, name = item.Name, LimitedStock = false };
-                    if (!entry.DoesListingMatchCategoryFilter(EShopCategory.Tools))
-                        item.ShopCategories.Add(new ShopListing.CategoryInstance { Category = EShopCategory.Tools });
-                    entry.Initialize(shop);
-                    shop.Listings.Add(entry);
-                    shop.CreateListingUI(entry);
-                }
-                hardware = shop;
-                listed = true;
-                LoggerInstance.Msg($"Drip listed at {name}, can ${shop.GetListing(CanId).Price}, sponge ${shop.GetListing(SpongeId).Price}");
+                if (first) LoggerInstance.Warning("Waiting for the hardware stores. Found " +
+                    string.Join(", ", S1API.Shops.ShopManager.GetAllShops().Select(shop => shop.Name)));
+                return;
             }
-            if (first && !listed) LoggerInstance.Warning("Waiting for hardware store. Found " + string.Join(", ", names));
+            foreach (var item in goods) ShowUnderTools(item.ID);
+            foreach (var shop in shops)
+            {
+                foreach (var item in goods)
+                    if (!shop.HasItem(item.ID) && !shop.AddItem(item))
+                        LoggerInstance.Error($"Cannot list {item.ID} at {shop.Name}");
+                LoggerInstance.Msg($"Drip listed at {shop.Name}");
+            }
+            listed = true;
+#if DEBUG
+            foreach (var shop in ShopInterface.AllShops)
+                if (shop != null && HardwareStores.Contains(shop.ShopName)) hardware = shop;
+#endif
         }
         catch (Exception ex)
         {
             listed = true;
-            LoggerInstance.Error("Cannot list Drip in hardware store: " + ex);
+            LoggerInstance.Error("Cannot list Drip in the hardware stores: " + ex);
         }
+    }
+
+    // S1API has no call for the shop's category tabs, so the item carries the tab itself.
+    static void ShowUnderTools(string id)
+    {
+        var item = Il2CppScheduleOne.Registry.GetItem(id).TryCast<StorableItemDefinition>();
+        item.ShopCategories ??= new();
+        foreach (var entry in item.ShopCategories)
+            if (entry.Category == EShopCategory.Tools) return;
+        item.ShopCategories.Add(new ShopListing.CategoryInstance { Category = EShopCategory.Tools });
     }
 }
