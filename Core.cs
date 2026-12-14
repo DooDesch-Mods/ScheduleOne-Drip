@@ -24,6 +24,7 @@ public sealed partial class Mod : MelonMod
         Require.Check();
         // The prompt panel keeps its labels until it is rebuilt.
         L10n.Changed += () => Hints(0);
+        S1API.Lifecycle.GameLifecycle.OnSaveStart += SavePaint;
     }
 
     public override void OnSceneWasLoaded(int index, string name)
@@ -47,6 +48,9 @@ public sealed partial class Mod : MelonMod
         wetPaint.Clear();
         spongeHeld = false;
         wiping = false;
+        sprays = null;
+        cleaned.Clear();
+        StopSprayScrub();
         ClosePicker();
         ReleaseCan();
         var old = paint;
@@ -55,6 +59,12 @@ public sealed partial class Mod : MelonMod
     }
 
     public override void OnApplicationQuit() => paint?.Dispose();
+
+    void SavePaint()
+    {
+        try { paint?.Save(); }
+        catch (Exception ex) { LoggerInstance.Error("Drip paint was not saved: " + ex); }
+    }
 
     public override void OnUpdate()
     {
@@ -160,8 +170,16 @@ public sealed partial class Mod : MelonMod
             (2 * h.distance * Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * .5f)) : 0;
         if (spongeHeld)
         {
-            if (down && hit) Wipe(h);
-            else Stop();
+            if (down && hit)
+            {
+                Wipe(h);
+                ScrubSpray(h, dt);
+            }
+            else
+            {
+                Stop();
+                StopSprayScrub();
+            }
             UpdateSponge(aim, down && hit, h, dt);
         }
         else

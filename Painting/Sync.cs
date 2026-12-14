@@ -58,8 +58,6 @@ sealed partial class Paint
             }
             s.Removed.Clear();
         }
-        changed = true;
-        saveAt = Time.unscaledTime + 1;
     }
 
     void Connect()
@@ -252,8 +250,6 @@ sealed partial class Paint
         if (sender != null)
         {
             SendChange(Pack(s, start, s.Sent, out _));
-            changed = true;
-            saveAt = Time.unscaledTime + 1;
         }
     }
 }

@@ -129,6 +129,7 @@ public sealed partial class Mod
             }
             paint.Flush();
             initial=paint.Pigment;
+            paint.Save();
             paint.Dispose();
             paint=new Paint(folder);
             if(paint.Pigment!=initial || initial==0) throw new Exception("Initial paint restore failed");
@@ -180,6 +181,7 @@ public sealed partial class Mod
             if(paint.Pigment!=initial) throw new Exception("Wipe undo failed");
             paint.Undo(true);
             if(paint.Pigment!=after) throw new Exception("Wipe redo failed");
+            paint.Save();
             paint.Dispose();
             paint=new Paint(folder);
             if(paint.Pigment!=after) throw new Exception("Wipe reload failed");
