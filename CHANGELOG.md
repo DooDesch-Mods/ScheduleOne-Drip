@@ -2,6 +2,16 @@
 
 All notable changes to Drip are documented here. Format based on [Keep a Changelog](https://keepachangelog.com).
 
+## [1.1.0] - 2026-12-14
+
+### Added
+
+- The sponge removes sprayed game graffiti, yours or the cartel's: scrub for about a second and it is gone.
+
+### Changed
+
+- Drip paint is kept only when the game saves, like everything else.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
