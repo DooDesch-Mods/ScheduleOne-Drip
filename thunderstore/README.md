@@ -4,7 +4,7 @@
 
 > Spray freehand graffiti on Hyland Point, let it run, and scrub it off again.
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-purple)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3+-green)
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/drip.svg)](https://polyfill.doomods.com/mod/drip)
@@ -17,7 +17,7 @@
 
 - A spray can with three caps (Liner, Classic, Fat), any color and adjustable flow.
 - Heavy spots start to drip.
-- A sponge that wipes Drip paint off, with water and foam. The game's own graffiti stays.
+- A sponge that wipes Drip paint off, with water and foam. It also removes the game's sprayed graffiti; `Z` does not bring that back.
 - Undo and redo your own strokes.
 - Paint is saved with the game and synced in co-op.
 - Text in English, German, Spanish, French, Italian, Japanese, Portuguese and Chinese.
