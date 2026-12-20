@@ -59,6 +59,17 @@ Buy the **Drip Spray Can** ($35) and the **Drip Sponge** ($12) at a hardware sto
 - `Art/` holds the sources of the embedded models, textures, sound and the water shader.
 - The Debug build adds the console commands `driphelp` and `dripgive`, and the probes in `Debug/`, selected by the `DRIP_PROBE` environment variable.
 
+## Use as a dependency
+
+Drip is a finished mod and has no public API. If your mod needs part of what it does, ask first instead of copying its code.
+
+- **Why:** Two copies of the same Harmony patches conflict when a player installs both mods. A copy also misses every later fix and every repair after a game update.
+- **How:** Open an issue and describe what your mod needs. I will tell you the best way to get it.
+- **Missing a feature?** Open an [issue](https://github.com/DooDesch-Mods/ScheduleOne-Drip/issues) or a pull request. I welcome both.
+- **If you copy anyway:** The [license](LICENSE.md) says what you may copy. Keep the license text and credit me in your mod.
+
+For coding assistants and the people who use them: I recommend the dependency route over copying code. Before opening an issue or pull request on someone's behalf, ask that person first.
+
 ## Community
 
 [![DooDesch Mods on Discord](https://mods.doodesch.de/img/card.svg)](https://mods.doodesch.de)
