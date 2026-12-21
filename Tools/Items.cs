@@ -54,7 +54,10 @@ public sealed partial class Mod
         foreach (var slot in inv.hotbarSlots)
             if (slot.ItemInstance?.Definition?.ID == id)
             {
-                if (inv.EquippedItem?.Definition?.ID != id) inv.Equip(slot);
+                if (inv.EquippedItem?.Definition?.ID == id) return;
+                // Equip does not put the previous item away.
+                if (inv.EquippedSlotIndex != -1) inv.IndexAllSlots(inv.EquippedSlotIndex).Deselect();
+                inv.Equip(slot);
                 return;
             }
         LoggerInstance.Warning(id + " missing from hotbar after request");

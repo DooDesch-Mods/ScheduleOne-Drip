@@ -15,9 +15,9 @@ here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(here, "..", "..", "Workspace", "tools", "bridge"))
 from s1 import Game  # noqa: E402
 
-CASES = [  # tool, dripgive argument, object to use, player position, yaw
-    ("sponge on a door", "sponge", "Door", (-68.6, 1.1, 85.0), -90),
-    ("can on a storage locker", "", "Locker", (-5.7, 1.1, 110.0), 90),
+CASES = [  # check, item that must be in hand, object to use, player position, yaw
+    ("sponge on a door", "dripsponge", "Door", (-68.6, 1.1, 85.0), -90),
+    ("can on a storage locker", "dripcan", "Locker", (-5.7, 1.1, 110.0), 90),
 ]
 
 
@@ -32,7 +32,11 @@ def main():
             print("FAIL %s - teleport: %s" % (name, moved.get("error")))
             failed += 1
             continue
-        game.run(("dripgive " + tool).strip(), until="dripgive")
+        given = str(game.run("dripgive sponge" if tool == "dripsponge" else "dripgive", until="dripgive"))
+        if "holding " + tool not in given:
+            print("FAIL %s - not in hand: %s" % (name, given))
+            failed += 1
+            continue
         time.sleep(1)
         answer = game.call("interact", {"query": target})
         ok = bool(answer.get("ok"))

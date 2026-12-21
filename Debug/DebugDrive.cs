@@ -97,7 +97,7 @@ public sealed partial class Mod
         }
         string id = parts.Length > 1 && parts[1].Equals("sponge", StringComparison.OrdinalIgnoreCase) ? SpongeId : CanId;
         mod.Give(PlayerSingleton<PlayerInventory>.Instance, id);
-        MelonLogger.Msg("[Debug] dripgive: " + id);
+        MelonLogger.Msg("[Debug] dripgive: holding " + PlayerSingleton<PlayerInventory>.Instance.EquippedItem?.Definition?.ID);
         return true;
     }
 }
