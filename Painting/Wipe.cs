@@ -60,5 +60,6 @@ sealed partial class Paint
 
 #if DEBUG
     public int Pigment => strokes.Sum(s=>s.Parts.Sum(p=>p.Remaining));
+    public bool LiveCounted => strokes.All(s => s.Parts.All(p => p.LiveCounted));
 #endif
 }

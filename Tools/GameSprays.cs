@@ -11,14 +11,20 @@ public sealed partial class Mod
     const float SprayScrubSeconds = 1;
     SpraySurface[] sprays;
     SpraySurface scrubbed;
+    bool spraysStale = true;
     float scrubTime;
     readonly Dictionary<int, float> cleaned = new();
 
     // S1API's SpraySurface cannot clean a drawing and leaves out vehicle surfaces, so this calls the game.
     void ScrubSpray(RaycastHit h, float dt)
     {
-        // Vehicles with a surface can spawn at any time, so the list is read again with each new stroke of the sponge.
-        if (sprays == null || scrubbed == null) sprays = Object.FindObjectsOfType<SpraySurface>();
+        // Vehicles with a surface can spawn at any time, so the list is read again once per stroke of the sponge.
+        // A scene-wide search every frame cost most of the frame time while scrubbing a plain wall.
+        if (sprays == null || spraysStale)
+        {
+            sprays = Object.FindObjectsOfType<SpraySurface>();
+            spraysStale = false;
+        }
         var spray = SprayAt(h.point);
         if (spray != scrubbed)
         {
@@ -52,6 +58,7 @@ public sealed partial class Mod
 
     void StopSprayScrub()
     {
+        spraysStale = true;
         scrubbed = null;
         scrubTime = 0;
     }
