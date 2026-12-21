@@ -2,6 +2,12 @@
 
 All notable changes to Drip are documented here. Format based on [Keep a Changelog](https://keepachangelog.com).
 
+## [1.1.1] - 2026-12-21
+
+### Fixed
+
+- Scrubbing with the sponge no longer drops the frame rate sharply, especially over a lot of stacked paint.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
