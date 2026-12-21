@@ -28,7 +28,8 @@ public sealed partial class Mod
         var eq = ItemCreator.CreateEquippableBuilder()
             .CreateViewmodelEquippable(equippable)
             .WithViewmodelTransform(new Vector3(.15f, -.15f, .3f), Vector3.zero, Vector3.one)
-            .WithInteraction(canInteract: false, canPickup: false).Build();
+            // Pickup stays off: right click opens the color palette and would also pick up furniture.
+            .WithInteraction(canInteract: true, canPickup: false).Build();
         goods.Add(ItemCreator.CreateBuilder()
             .WithBasicInfo(id, name, description, S1API.Items.ItemCategory.Tools)
             .WithStackLimit(1).WithPricing(price, .4f)
