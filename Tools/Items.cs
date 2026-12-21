@@ -28,7 +28,8 @@ public sealed partial class Mod
         var eq = ItemCreator.CreateEquippableBuilder()
             .CreateViewmodelEquippable(equippable)
             .WithViewmodelTransform(new Vector3(.15f, -.15f, .3f), Vector3.zero, Vector3.one)
-            .WithInteraction(canInteract: false, canPickup: false).Build();
+            // Pickup stays off: right click opens the color palette and would also pick up furniture.
+            .WithInteraction(canInteract: true, canPickup: false).Build();
         goods.Add(ItemCreator.CreateBuilder()
             .WithBasicInfo(id, name, description, S1API.Items.ItemCategory.Tools)
             .WithStackLimit(1).WithPricing(price, .4f)
@@ -53,7 +54,10 @@ public sealed partial class Mod
         foreach (var slot in inv.hotbarSlots)
             if (slot.ItemInstance?.Definition?.ID == id)
             {
-                if (inv.EquippedItem?.Definition?.ID != id) inv.Equip(slot);
+                if (inv.EquippedItem?.Definition?.ID == id) return;
+                // Equip does not put the previous item away.
+                if (inv.EquippedSlotIndex != -1) inv.IndexAllSlots(inv.EquippedSlotIndex).Deselect();
+                inv.Equip(slot);
                 return;
             }
         LoggerInstance.Warning(id + " missing from hotbar after request");
