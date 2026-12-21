@@ -31,10 +31,37 @@ sealed partial class Paint : IDisposable
         readonly List<Vector3> normals = new();
         Bounds extent;
         bool recolor;
+        // One chunk per stamped mark. Wiping tests a chunk's box and live count before touching its vertices,
+        // so the cost follows the paint near the sponge, not every layer ever sprayed on the surface.
+        // The box is plain floats: every Vector3 or Bounds call is an interop call, and a wipe tests thousands of chunks.
+        sealed class Chunk
+        {
+            public int Start, End, Live;
+            public float MinX, MinY, MinZ, MaxX, MaxY, MaxZ;
+
+            public void Grow(Vector3 v, bool first)
+            {
+                if (first) { MinX = MaxX = v.x; MinY = MaxY = v.y; MinZ = MaxZ = v.z; return; }
+                if (v.x < MinX) MinX = v.x; else if (v.x > MaxX) MaxX = v.x;
+                if (v.y < MinY) MinY = v.y; else if (v.y > MaxY) MaxY = v.y;
+                if (v.z < MinZ) MinZ = v.z; else if (v.z > MaxZ) MaxZ = v.z;
+            }
+
+            // Squared distance from a point to the box after scaling local axes to world size.
+            public float GapSquared(Vector3 p, Vector3 scale)
+            {
+                float dx = Math.Max(Math.Max(MinX - p.x, p.x - MaxX), 0) * scale.x;
+                float dy = Math.Max(Math.Max(MinY - p.y, p.y - MaxY), 0) * scale.y;
+                float dz = Math.Max(Math.Max(MinZ - p.z, p.z - MaxZ), 0) * scale.z;
+                return dx * dx + dy * dy + dz * dz;
+            }
+        }
+        readonly List<Chunk> chunks = new();
         readonly List<int> indices = new();
         public bool Full => pos.Count >= 4000;
 #if DEBUG
         public int Remaining => colors.Count(c=>c.a!=0);
+        public bool LiveCounted => chunks.Sum(c => c.Live) == Remaining;
 #endif
         public bool Dirty;
         public void Sort(int order) => obj.GetComponent<MeshRenderer>().sortingOrder = Math.Min(32000, order);
@@ -64,6 +91,7 @@ sealed partial class Paint : IDisposable
             int side = steps + 1;
             Span<int> grid = stackalloc int[49];
             float reach = .008f + mark.Radius * .62f;
+            var chunk = new Chunk { Start = pos.Count };
             for (int j = 0; j <= steps; j++)
                 for (int i = 0; i <= steps; i++)
                 {
@@ -77,6 +105,8 @@ sealed partial class Paint : IDisposable
                     var vertex = t.InverseTransformPoint(h.point + h.normal * .0016f);
                     if (pos.Count == 0) extent = new Bounds(vertex, Vector3.zero);
                     else extent.Encapsulate(vertex);
+                    chunk.Grow(vertex, pos.Count == chunk.Start);
+                    if (mark.Ink.a != 0) chunk.Live++;
                     pos.Add(vertex);
                     normals.Add(times == null ? t.InverseTransformDirection(h.normal) : Vector3.Scale(t.InverseTransformDirection(h.normal), t.lossyScale).normalized);
                     opacity.Add(mark.Ink.a);
@@ -91,6 +121,11 @@ sealed partial class Paint : IDisposable
                     Triangle(a, b, c);
                     Triangle(c, b, d);
                 }
+            if (pos.Count > chunk.Start)
+            {
+                chunk.End = pos.Count;
+                chunks.Add(chunk);
+            }
             Dirty = true;
         }
 
@@ -109,37 +144,67 @@ sealed partial class Paint : IDisposable
             bool touched = false;
             stroke.Removed.TryGetValue(this, out var removed);
             Vector3 normal = world.MultiplyVector(new Vector3(wipe.Normal.x / scale.x, wipe.Normal.y / scale.y, wipe.Normal.z / scale.z)).normalized;
-            for (int i = 0; i < pos.Count; i++)
+            // A world offset is never shorter than its local offset times the smallest scale, so far vertices
+            // are rejected without the matrix multiply.
+            float shortest = Mathf.Min(Mathf.Abs(scale.x), Mathf.Min(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+            float limit = radius * radius;
+            for (int k = 0; k < chunks.Count; k++)
             {
-                var c = colors[i];
-                if (c.a == 0 || Vector3.Dot(normals[i], wipe.Normal) < .62f) continue;
-                var offset = world.MultiplyVector(pos[i] - wipe.Point);
-                if (offset.sqrMagnitude > radius * radius || Mathf.Abs(Vector3.Dot(offset, normal)) > .032f) continue;
-                sample = c;
-                if (removed == null) stroke.Removed[this] = removed = new List<int>();
-                removed.Add(i);
-                c.a = 0;
-                colors[i] = c;
-                touched = recolor = true;
+                var chunk = chunks[k];
+                if (chunk.Live == 0) continue;
+                if (chunk.GapSquared(wipe.Point, scale) > limit) continue;
+                for (int i = chunk.Start; i < chunk.End; i++)
+                {
+                    var c = colors[i];
+                    if (c.a == 0) continue;
+                    var vertexNormal = normals[i];
+                    if (vertexNormal.x * wipe.Normal.x + vertexNormal.y * wipe.Normal.y + vertexNormal.z * wipe.Normal.z < .62f) continue;
+                    var vertex = pos[i];
+                    float lx = vertex.x - wipe.Point.x, ly = vertex.y - wipe.Point.y, lz = vertex.z - wipe.Point.z;
+                    if ((lx * lx + ly * ly + lz * lz) * shortest * shortest > limit) continue;
+                    var offset = world.MultiplyVector(new Vector3(lx, ly, lz));
+                    if (offset.sqrMagnitude > limit || Mathf.Abs(Vector3.Dot(offset, normal)) > .032f) continue;
+                    sample = c;
+                    if (removed == null) stroke.Removed[this] = removed = new List<int>();
+                    removed.Add(i);
+                    c.a = 0;
+                    colors[i] = c;
+                    chunk.Live--;
+                    touched = recolor = true;
+                }
             }
             return touched;
         }
 
+        void Revive(int i)
+        {
+            var c = colors[i];
+            byte alpha = opacity[i];
+            if (c.a == 0 && alpha != 0) ChunkOf(i).Live++;
+            c.a = alpha;
+            colors[i] = c;
+        }
+
+        Chunk ChunkOf(int i)
+        {
+            int low = 0, high = chunks.Count - 1;
+            while (low < high)
+            {
+                int mid = (low + high + 1) / 2;
+                if (chunks[mid].Start <= i) low = mid; else high = mid - 1;
+            }
+            return chunks[low];
+        }
+
         public void Restore(List<int> removed)
         {
-            foreach (int i in removed)
-            {
-                var c = colors[i]; c.a = opacity[i]; colors[i] = c;
-            }
+            foreach (int i in removed) Revive(i);
             recolor = true;
         }
 
         public void Restore()
         {
-            for (int i = 0; i < colors.Count; i++)
-            {
-                var c = colors[i]; c.a = opacity[i]; colors[i] = c;
-            }
+            for (int i = 0; i < colors.Count; i++) Revive(i);
             recolor = true;
         }
 

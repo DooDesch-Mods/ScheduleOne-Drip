@@ -44,6 +44,7 @@ public sealed partial class Mod
         if (shopStep == 3) focus = true;
         if (Time.time < wipeUntil) { focus = true; primary = true; palette = false; }
         TestControls(load, pc, ref focus, ref request, ref palette, ref primary, ref ray);
+        BenchTick(inv, camera, ref focus, ref primary, ref palette);
         if (gestureTest && load.TimeSinceGameLoaded > 4)
         {
             focus = true;
@@ -68,20 +69,25 @@ public sealed partial class Mod
         var parts = (line ?? "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0) return false;
         string name = parts[0].ToLowerInvariant();
-        if (name != "driphelp" && name != "dripgive" && name != "dripspray") return false;
+        if (name != "driphelp" && name != "dripgive" && name != "dripspray" && name != "dripbench") return false;
         // One console entry reaches both SubmitCommand overloads.
         if (lastCommandFrame == Time.frameCount && lastCommand == line.Trim()) return true;
         lastCommandFrame = Time.frameCount;
         lastCommand = line.Trim();
         if (name == "driphelp")
         {
-            MelonLogger.Msg("[Debug] driphelp - this list. dripgive [sponge] - put the can or the sponge in your inventory. dripspray [wipe|mark|state] - test a game spray.");
+            MelonLogger.Msg("[Debug] driphelp - this list. dripgive [sponge] - put the can or the sponge in your inventory. dripspray [wipe|mark|state] - test a game spray. dripbench [wipe|idle] [seconds] - log frame times while sponging.");
             return true;
         }
         var mod = Melon<Mod>.Instance;
         if (!mod.registered || !PlayerSingleton<PlayerInventory>.InstanceExists)
         {
             MelonLogger.Warning("[Debug] dripgive: load a save first.");
+            return true;
+        }
+        if (name == "dripbench")
+        {
+            mod.BenchCommand(parts);
             return true;
         }
         if (name == "dripspray")

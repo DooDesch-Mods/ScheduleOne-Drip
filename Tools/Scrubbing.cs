@@ -51,6 +51,7 @@ public sealed partial class Mod
         if (Singleton<Settings>.InstanceExists) delta *= Singleton<Settings>.Instance.LookSensitivity;
 #if DEBUG
         if(gestureTest) delta=gestureDelta;
+        if(benchActive) delta=benchDelta;
 #endif
         float halfHeight = Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad * .5f);
         pointer += delta * Mathf.Deg2Rad;
