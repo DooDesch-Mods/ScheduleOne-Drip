@@ -22,7 +22,8 @@
 - Normal paint takes the light around it. Glow paint shines at night.
 - Heavy spots start to drip, and so does a spot you spray about four times in a row. Paint dries in 7 seconds.
 - A sponge that wipes Drip paint off, with water and foam. It also removes the game's sprayed graffiti; `Z` does not bring that back.
-- The can shakes, rattles and kicks, colored mist shoots out of the nozzle, and fresh paint shines until it is dry.
+- The can shakes, rattles and kicks, colored mist shoots out of the nozzle, and fresh paint is wet and shiny until it dries.
+- The color menu keeps the last eight colors you sprayed, also after loading the save.
 - Undo and redo your own strokes, one mouse press at a time.
 - Start a new piece to protect the finished one from undo, or delete the current piece.
 - Paint is saved with the game and synced in co-op.
@@ -42,7 +43,7 @@ Buy the **Drip Spray Can** ($35) and the **Drip Sponge** ($12) at a hardware sto
 | Input | Action |
 |---|---|
 | Left mouse | Spray or wipe |
-| Hold right mouse | Color, cap, flow, normal or glow paint, new piece, delete piece |
+| Hold right mouse | Color, recent colors, cap, flow, normal or glow paint, new piece, delete piece |
 | Z | Undo your last stroke in the current piece |
 | Shift + Z | Redo |
 

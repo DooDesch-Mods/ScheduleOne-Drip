@@ -168,6 +168,7 @@ public sealed partial class Mod : MelonMod
         if (palette && picker == null)
         {
             picker = pc;
+            recent = paint.Recent();
             pc.SetCanLook(false);
             pc.FreeMouse();
         }

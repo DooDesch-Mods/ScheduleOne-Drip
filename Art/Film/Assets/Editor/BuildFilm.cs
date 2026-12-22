@@ -1,13 +1,37 @@
 using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Rendering;
+using UnityEngine.Rendering;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using System.IO;
 using System;
+
+// This project has no pipeline asset, so the packages strip every variant of a pipeline shader. The game picks the
+// variants, so all of them are kept.
+class RememberVariants : IPreprocessShaders
+{
+    public static ShaderCompilerData[] All;
+    public int callbackOrder => int.MinValue;
+    public void OnProcessShader(Shader shader, ShaderSnippetData snippet, IList<ShaderCompilerData> data) => All=data.ToArray();
+}
+
+class KeepVariants : IPreprocessShaders
+{
+    public int callbackOrder => int.MaxValue;
+    public void OnProcessShader(Shader shader, ShaderSnippetData snippet, IList<ShaderCompilerData> data)
+    {
+        data.Clear();
+        foreach(var variant in RememberVariants.All) data.Add(variant);
+    }
+}
 
 public static class BuildFilm
 {
     public static void Build()
     {
-        string[] files={"Assets/Film.shader","Assets/Gloss.shader"};
+        string[] files={"Assets/Film.shader","Assets/Paint.shader"};
         foreach(var file in files)
         {
             var shader=AssetDatabase.LoadAssetAtPath<Shader>(file);

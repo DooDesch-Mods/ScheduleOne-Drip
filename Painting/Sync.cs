@@ -44,7 +44,6 @@ sealed partial class Paint
     void Drop(Stroke s)
     {
         pending.Remove(s);
-        Dull(s);
         byId.Remove(s.Id);
         if (path == null && s.Author == NativeBus.LocalPlayerId) cancelled.Add(s.Id);
         strokes.Remove(s);
@@ -127,7 +126,7 @@ sealed partial class Paint
     public void Sync()
     {
         DryWater();
-        DryShine();
+        Dry();
         float now = Time.unscaledTime;
         if (!joined && now >= nextJoin)
         {

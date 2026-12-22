@@ -48,7 +48,6 @@ sealed partial class Paint
         var scale = surface.Scale;
         if (Mathf.Abs(scale.x * scale.y * scale.z) < 1e-12f) return false;
         bool touched = false;
-        Dull(surface, mark.Point, -mark.Radius);
         foreach (var part in surface.Batches)
         {
             if (stroke.Order != 0 && part.Stroke.Order >= stroke.Order) continue;

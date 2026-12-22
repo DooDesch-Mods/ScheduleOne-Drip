@@ -39,6 +39,7 @@ CHECKS = [  # check, place
     ("wipe", "payphone"),
     ("wipe", "barn wall"),
     ("old", "storage lockers"),
+    ("recent", "barn wall"),
     ("clear", "barn wall"),
     ("looks", "barn wall"),
     ("cover", "payphone"),

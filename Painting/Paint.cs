@@ -32,7 +32,6 @@ sealed partial class Paint : IDisposable
         public readonly Surface Surface;
         // Null for the wet film.
         public readonly Stroke Stroke;
-        readonly bool shaded;
         readonly MeshRenderer renderer;
         bool shown = true;
         readonly GameObject obj;
@@ -75,6 +74,8 @@ sealed partial class Paint : IDisposable
         public bool Full => pos.Count >= 4000;
 #if DEBUG
         public int Remaining => colors.Count(c=>c.a!=0);
+        // Marks that can still be seen and were sprayed after this time.
+        public int Wet(float since) => chunks.Count(c => c.Live > 0 && times[c.Start].x > since);
         public bool LiveCounted => chunks.Sum(c => c.Live) == Remaining;
 #endif
         public bool Dirty;
@@ -86,12 +87,10 @@ sealed partial class Paint : IDisposable
             renderer.enabled = shown = visible;
         }
 
-        // Lit paint and the wet film need normals, glowing paint does not.
-        public Batch(Surface surface, Material ink, int order, bool shaded, Stroke stroke)
+        public Batch(Surface surface, Material ink, int order, Stroke stroke)
         {
             Surface = surface;
             Stroke = stroke;
-            this.shaded = shaded;
             bool water = stroke == null;
             if (!water) surface.Batches.Add(this);
             obj = new GameObject(water ? "Drip water" : "Drip pigment");
@@ -106,7 +105,7 @@ sealed partial class Paint : IDisposable
         }
 
         // Adds what Stamper cut out for this mark.
-        public void Stamp(Mark mark)
+        public void Stamp(Mark mark, float now)
         {
             int start = pos.Count;
             var chunk = new Chunk { Start = start, End = start + Stamper.Points.Count };
@@ -117,7 +116,8 @@ sealed partial class Paint : IDisposable
                 chunk.Grow(vertex, i == 0);
                 pos.Add(vertex);
                 normals.Add(Stamper.Normals[i]);
-                if (shaded) shading.Add(Stamper.Shading[i]);
+                shading.Add(Stamper.Shading[i]);
+                times.Add(new Vector2(now, 0));
                 opacity.Add(mark.Ink.a);
                 uv.Add(Stamper.Uv[i]);
                 colors.Add(mark.Ink);
@@ -206,19 +206,15 @@ sealed partial class Paint : IDisposable
         public void Flush()
         {
             if (Dirty && pos.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-            if (times != null && (Dirty || retimed))
-            {
-                if (Dirty) mesh.vertices = pos.ToArray();
-                mesh.uv2 = times.ToArray();
-                retimed = false;
-                if (!Dirty) return;
-            }
+            if (retimed && !Dirty) mesh.uv2 = times.ToArray();
+            retimed = false;
             if (recolor && !Dirty) mesh.colors32 = colors.ToArray();
             recolor = false;
             if (!Dirty) return;
-            if (times == null) mesh.vertices = pos.ToArray();
-            if (shaded) mesh.normals = shading.ToArray();
+            mesh.vertices = pos.ToArray();
+            mesh.normals = shading.ToArray();
             mesh.uv = uv.ToArray();
+            mesh.uv2 = times.ToArray();
             mesh.colors32 = colors.ToArray();
             mesh.triangles = indices.ToArray();
             mesh.RecalculateBounds();
@@ -264,13 +260,13 @@ sealed partial class Paint : IDisposable
         path = folder == null ? null : Path.Combine(folder, "Drip.bin");
         soft = Dot(87, r => 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.16f, .97f, r)), .45f, .24f);
         hard = Dot(88, r => 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.8f, .9f, r)), .08f, 0);
+        // Brings the shader of the paint too. Loading takes a moment, which would show at the first stroke.
+        StartWater();
         for (int look = 0; look < inks.Length; look++)
         {
             var dot = ((Look)look & Look.Hard) != 0 ? hard : soft;
-            inks[look] = ((Look)look & Look.Glow) != 0 ? new Material(Shader.Find("Sprites/Default")) { mainTexture = dot } : LitInk(dot);
+            inks[look] = Ink((Look)look, dot);
         }
-        // Loading the shaders takes a moment, which would show at the first stroke.
-        if (StartWater()) StartGloss();
         if (File.Exists(path)) Load();
         Connect();
     }
@@ -332,6 +328,7 @@ sealed partial class Paint : IDisposable
             active = new Stroke { Author = NativeBus.LocalPlayerId, Look = look, Piece = piece };
             Insert(active);
             redo.Clear();
+            Use(new Shade(color, look));
         }
         var stroke = owner == default ? active : byId[owner];
         var mark = hit.Surface.Mark(hit.Point, hit.Normal, radius, color);
@@ -363,13 +360,13 @@ sealed partial class Paint : IDisposable
         if (!Stamper.Build(surface, mark)) return false;
         if (part == null || part.Full)
         {
-            part = new Batch(surface, inks[(int)stroke.Look], Math.Min(32000, order), (stroke.Look & Look.Glow) == 0, stroke);
+            part = new Batch(surface, inks[(int)stroke.Look], Math.Min(32000, order), stroke);
             stroke.Parts.Add(part);
             if (surface is ModelSurface model && painted.Add(model)) models.Add(model);
         }
-        part.Stamp(mark);
+        if (fresh) lastFresh = Time.time;
+        part.Stamp(mark, fresh ? Time.time : LongDry);
         dirty.Add(part);
-        if (fresh) Shine(surface, mark, stroke);
         return true;
     }
 
@@ -530,7 +527,6 @@ sealed partial class Paint : IDisposable
 
     public void Dispose()
     {
-        ClearShine();
         ClearWater();
         Disconnect();
         foreach (var stroke in strokes) stroke.Clear();
