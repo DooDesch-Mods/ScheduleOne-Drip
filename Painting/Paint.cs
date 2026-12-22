@@ -5,23 +5,36 @@ namespace Drip;
 
 sealed partial class Paint : IDisposable
 {
-    // Store positions in collider space so paint follows doors and vehicles.
-    readonly record struct Mark(Vector3 Point, Vector3 Normal, float Radius, Color32 Ink);
-    sealed class Stroke
+    // How a stroke looks. Flags are saved and sent, so the values are fixed.
+    [Flags]
+    public enum Look : byte { Lit = 0, Glow = 1, Hard = 2 }
+
+    // Positions are in the space of the surface so paint follows doors and vehicles.
+    public readonly record struct Mark(Vector3 Point, Vector3 Normal, float Radius, Color32 Ink);
+    public sealed class Stroke
     {
         public Guid Id = Guid.NewGuid();
         public string Author;
         public int Order;
         public int Sent;
+        public Look Look;
+        // The picture this belongs to, counted per session. Zero for paint that was loaded or came from another player.
+        public int Piece;
         public readonly List<(string key, Mark mark)> Marks = new();
         public readonly List<Batch> Parts = new();
         public readonly Dictionary<Batch, List<int>> Removed = new();
+        public bool Wiping => Marks.Count > 0 && Marks[0].mark.Radius < 0;
         public void Clear() { foreach (var part in Parts) part.Dispose(); Parts.Clear(); }
     }
 
-    sealed partial class Batch : IDisposable
+    public sealed partial class Batch : IDisposable
     {
-        public readonly Collider Surface;
+        public readonly Surface Surface;
+        // Null for the wet film.
+        public readonly Stroke Stroke;
+        readonly bool shaded;
+        readonly MeshRenderer renderer;
+        bool shown = true;
         readonly GameObject obj;
         readonly Mesh mesh;
         readonly List<Vector3> pos = new();
@@ -29,6 +42,7 @@ sealed partial class Paint : IDisposable
         readonly List<Color32> colors = new();
         readonly List<byte> opacity = new();
         readonly List<Vector3> normals = new();
+        readonly List<Vector3> shading = new();
         Bounds extent;
         bool recolor;
         // One chunk per stamped mark. Wiping tests a chunk's box and live count before touching its vertices,
@@ -64,75 +78,56 @@ sealed partial class Paint : IDisposable
         public bool LiveCounted => chunks.Sum(c => c.Live) == Remaining;
 #endif
         public bool Dirty;
-        public void Sort(int order) => obj.GetComponent<MeshRenderer>().sortingOrder = Math.Min(32000, order);
+        public void Sort(int order) { if (renderer != null) renderer.sortingOrder = Math.Min(32000, order); }
 
-        public Batch(Collider surface, Material ink, int order, bool water = false)
+        public void Show(bool visible)
+        {
+            if (shown == visible || renderer == null) return;
+            renderer.enabled = shown = visible;
+        }
+
+        // Lit paint and the wet film need normals, glowing paint does not.
+        public Batch(Surface surface, Material ink, int order, bool shaded, Stroke stroke)
         {
             Surface = surface;
+            Stroke = stroke;
+            this.shaded = shaded;
+            bool water = stroke == null;
+            if (!water) surface.Batches.Add(this);
             obj = new GameObject(water ? "Drip water" : "Drip pigment");
-            obj.transform.SetParent(surface.transform, false);
+            obj.transform.SetParent(surface.Holder, false);
             mesh = new Mesh { name = water ? "Drip film" : "Drip stroke" };
             mesh.MarkDynamic();
             obj.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var renderer = obj.AddComponent<MeshRenderer>();
+            renderer = obj.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = ink;
             renderer.sortingOrder = order;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
+        // Adds what Stamper cut out for this mark.
         public void Stamp(Mark mark)
         {
-            var t = Surface.transform;
-            Vector3 p = t.TransformPoint(mark.Point), n = t.TransformDirection(mark.Normal);
-            Vector3 x = Vector3.Cross(Mathf.Abs(n.y) > .95f ? Vector3.forward : Vector3.up, n).normalized;
-            Vector3 y = Vector3.Cross(n, x);
-            // Probe the footprint, clipping missing triangles at edges and wrapping curved surfaces.
-            int steps = mark.Radius > .065f ? 6 : 4;
-            int side = steps + 1;
-            Span<int> grid = stackalloc int[49];
-            float reach = .008f + mark.Radius * .62f;
-            var chunk = new Chunk { Start = pos.Count };
-            for (int j = 0; j <= steps; j++)
-                for (int i = 0; i <= steps; i++)
-                {
-                    float u = (float)i / steps, v = (float)j / steps;
-                    int k = j * side + i;
-                    grid[k] = -1;
-                    Vector3 sample = p + ((2 * u - 1) * x + (2 * v - 1) * y) * mark.Radius;
-                    if (!Surface.Raycast(new Ray(sample + n * reach, -n), out var h, reach * 2)
-                        || Vector3.Dot(h.normal, n) < .48f) continue;
-                    grid[k] = pos.Count;
-                    var vertex = t.InverseTransformPoint(h.point + h.normal * .0016f);
-                    if (pos.Count == 0) extent = new Bounds(vertex, Vector3.zero);
-                    else extent.Encapsulate(vertex);
-                    chunk.Grow(vertex, pos.Count == chunk.Start);
-                    if (mark.Ink.a != 0) chunk.Live++;
-                    pos.Add(vertex);
-                    normals.Add(times == null ? t.InverseTransformDirection(h.normal) : Vector3.Scale(t.InverseTransformDirection(h.normal), t.lossyScale).normalized);
-                    opacity.Add(mark.Ink.a);
-                    uv.Add(new Vector2(u, v));
-                    colors.Add(mark.Ink);
-                }
-            for (int j = 0; j < steps; j++)
-                for (int i = 0; i < steps; i++)
-                {
-                    int k = j * side + i;
-                    int a = grid[k], b = grid[k + 1], c = grid[k + side], d = grid[k + side + 1];
-                    Triangle(a, b, c);
-                    Triangle(c, b, d);
-                }
-            if (pos.Count > chunk.Start)
+            int start = pos.Count;
+            var chunk = new Chunk { Start = start, End = start + Stamper.Points.Count };
+            for (int i = 0; i < Stamper.Points.Count; i++)
             {
-                chunk.End = pos.Count;
-                chunks.Add(chunk);
+                var vertex = Stamper.Points[i];
+                if (pos.Count == 0) extent = new Bounds(vertex, Vector3.zero);
+                chunk.Grow(vertex, i == 0);
+                pos.Add(vertex);
+                normals.Add(Stamper.Normals[i]);
+                if (shaded) shading.Add(Stamper.Shading[i]);
+                opacity.Add(mark.Ink.a);
+                uv.Add(Stamper.Uv[i]);
+                colors.Add(mark.Ink);
             }
+            if (mark.Ink.a != 0) chunk.Live = Stamper.Points.Count;
+            foreach (int i in Stamper.Faces) indices.Add(start + i);
+            extent.Encapsulate(new Vector3(chunk.MinX, chunk.MinY, chunk.MinZ));
+            extent.Encapsulate(new Vector3(chunk.MaxX, chunk.MaxY, chunk.MaxZ));
+            chunks.Add(chunk);
             Dirty = true;
-        }
-
-        void Triangle(int a, int b, int c)
-        {
-            if (a < 0 || b < 0 || c < 0) return;
-            indices.Add(a); indices.Add(b); indices.Add(c);
         }
 
         public bool Wipe(Stroke stroke, Mark wipe, Matrix4x4 world, Vector3 scale, out Color32 sample)
@@ -210,18 +205,19 @@ sealed partial class Paint : IDisposable
 
         public void Flush()
         {
+            if (Dirty && pos.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             if (times != null && (Dirty || retimed))
             {
                 if (Dirty) mesh.vertices = pos.ToArray();
                 mesh.uv2 = times.ToArray();
                 retimed = false;
                 if (!Dirty) return;
-                mesh.normals = normals.ToArray();
             }
             if (recolor && !Dirty) mesh.colors32 = colors.ToArray();
             recolor = false;
             if (!Dirty) return;
             if (times == null) mesh.vertices = pos.ToArray();
+            if (shaded) mesh.normals = shading.ToArray();
             mesh.uv = uv.ToArray();
             mesh.colors32 = colors.ToArray();
             mesh.triangles = indices.ToArray();
@@ -229,92 +225,184 @@ sealed partial class Paint : IDisposable
             Dirty = false;
         }
 
-        public void Dispose() { Object.Destroy(obj); Object.Destroy(mesh); }
+        public void Dispose()
+        {
+            Surface.Batches.Remove(this);
+            Object.Destroy(obj);
+            Object.Destroy(mesh);
+        }
     }
 
     readonly List<Stroke> strokes = new();
     readonly Stack<Stroke> redo = new();
-    readonly Dictionary<string, Collider> surfaces = new();
-    readonly Dictionary<int, string> keys = new();
+    readonly Dictionary<string, Surface> surfaces = new();
     readonly HashSet<Batch> dirty = new();
-    readonly Material ink;
-    readonly Texture2D texture;
+    // One material per Look value.
+    readonly Material[] inks = new Material[4];
+    readonly Texture2D soft, hard;
     readonly string path;
     Stroke active;
+    int piece = 1;
     public int Count => strokes.Count;
+#if DEBUG
+    public string FilePath => path;
+    public Look LooksOf(int stroke) => strokes[stroke].Look;
+    public int SurfaceCount => strokes.SelectMany(s => s.Parts).Select(p => p.Surface).Distinct().Count();
+    public int MarkCount => strokes.Sum(s => s.Marks.Count);
+    public int Clear()
+    {
+        int count = strokes.Count;
+        End();
+        while (strokes.Count > 0) Drop(strokes[^1]);
+        redo.Clear();
+        return count;
+    }
+#endif
 
     public Paint(string folder)
     {
         path = folder == null ? null : Path.Combine(folder, "Drip.bin");
-        texture = new Texture2D(128, 128, TextureFormat.RGBA32, true);
-        var random = new System.Random(87);
-        for (int y = 0; y < 128; y++)
-            for (int x = 0; x < 128; x++)
-            {
-                float r = new Vector2(x - 63.5f, y - 63.5f).magnitude / 64;
-                float density = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.16f, .97f, r));
-                float grain = (float)random.NextDouble();
-                float a = density * (.55f + .45f * grain);
-                if (r > .6f && grain > .955f && r < .98f) a += .24f;
-                texture.SetPixel(x, y, new Color(1, 1, 1, a));
-            }
-        texture.Apply(true, true);
-        ink = new Material(Shader.Find("Sprites/Default")) { mainTexture = texture };
+        soft = Dot(87, r => 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.16f, .97f, r)), .45f, .24f);
+        hard = Dot(88, r => 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.8f, .9f, r)), .08f, 0);
+        for (int look = 0; look < inks.Length; look++)
+        {
+            var dot = ((Look)look & Look.Hard) != 0 ? hard : soft;
+            inks[look] = ((Look)look & Look.Glow) != 0 ? new Material(Shader.Find("Sprites/Default")) { mainTexture = dot } : LitInk(dot);
+        }
         if (File.Exists(path)) Load();
         Connect();
     }
 
-    string Key(Collider surface)
+    static Texture2D Dot(int seed, Func<float, float> density, float roughness, float specks)
     {
-        int id = surface.GetInstanceID();
-        if (keys.TryGetValue(id, out var cached)) return cached;
-        var t = surface.transform;
-        var key = "";
-        while (t != null)
-        {
-            key = "/" + Uri.EscapeDataString(t.name) + "#" + t.GetSiblingIndex() + key;
-            t = t.parent;
-        }
-        var components = surface.GetComponents<Collider>();
-        for (int i = 0; i < components.Length; i++)
-            if (components[i] == surface) { key += ":" + i; break; }
-        keys[id] = key;
-        surfaces[key] = surface;
-        return key;
+        var texture = new Texture2D(128, 128, TextureFormat.RGBA32, true);
+        var random = new System.Random(seed);
+        for (int y = 0; y < 128; y++)
+            for (int x = 0; x < 128; x++)
+            {
+                float r = new Vector2(x - 63.5f, y - 63.5f).magnitude / 64;
+                float grain = (float)random.NextDouble();
+                float a = density(r) * (1 - roughness + roughness * grain);
+                if (r > .6f && grain > .955f && r < .98f) a += specks;
+                texture.SetPixel(x, y, new Color(1, 1, 1, a));
+            }
+        texture.Apply(true, true);
+        return texture;
     }
 
-    public Guid Dab(RaycastHit hit, float radius, Color color, Guid owner = default)
+    // Sprites/Default ignores the light, which makes paint shine at night. The particle shader takes the light of
+    // the scene and still multiplies the vertex colors.
+    static Material LitInk(Texture2D dot)
     {
-        var surface = hit.collider;
+        var shader = Shader.Find("Universal Render Pipeline/Particles/Simple Lit");
+        if (shader == null)
+        {
+            MelonLoader.MelonLogger.Warning("Drip found no lit shader, all paint glows");
+            return new Material(Shader.Find("Sprites/Default")) { mainTexture = dot };
+        }
+        var ink = new Material(shader) { mainTexture = dot, renderQueue = 3000 };
+        ink.SetTexture("_BaseMap", dot);
+        ink.SetColor("_BaseColor", Color.white);
+        ink.SetFloat("_Surface", 1);
+        ink.SetFloat("_SrcBlend", 5);
+        ink.SetFloat("_DstBlend", 10);
+        ink.SetFloat("_ZWrite", 0);
+        ink.SetFloat("_Cull", 0);
+        ink.SetFloat("_Smoothness", .2f);
+        ink.SetOverrideTag("RenderType", "Transparent");
+        ink.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        return ink;
+    }
+
+    string Remember(Surface surface)
+    {
+        surfaces[surface.Key] = surface;
+        return surface.Key;
+    }
+
+    readonly List<Surface> beside = new();
+
+    // Without an owner the mark belongs to the stroke of the current mouse press.
+    public Guid Dab(Hit hit, float radius, Color color, Look look = Look.Lit, Guid owner = default)
+    {
         if (owner == default && active == null)
         {
-            active = new Stroke { Author = NativeBus.LocalPlayerId };
+            active = new Stroke { Author = NativeBus.LocalPlayerId, Look = look, Piece = piece };
             Insert(active);
             redo.Clear();
         }
-        var t = surface.transform;
-        var mark = new Mark(t.InverseTransformPoint(hit.point), t.InverseTransformDirection(hit.normal), radius, color);
         var stroke = owner == default ? active : byId[owner];
-        stroke.Marks.Add((Key(surface), mark));
-        Draw(stroke, surface, mark, stroke.Order);
+        var mark = hit.Surface.Mark(hit.Point, hit.Normal, radius, color);
+        Draw(stroke, hit.Surface, mark, stroke.Order);
+        stroke.Marks.Add((Remember(hit.Surface), mark));
+        // An object is built from several models, and a mark across their seam belongs on each of them.
+        if (owner == default)
+        {
+            Surfaces.Around(hit.Point, radius, hit.Surface, beside);
+            foreach (var surface in beside)
+            {
+                mark = surface.Mark(hit.Point, hit.Normal, radius, color);
+                if (Draw(stroke, surface, mark, stroke.Order)) stroke.Marks.Add((Remember(surface), mark));
+            }
+        }
         pending.Add(stroke);
         return stroke.Id;
     }
 
-    void Draw(Stroke stroke, Collider surface, Mark mark, int order)
+    bool Draw(Stroke stroke, Surface surface, Mark mark, int order)
     {
-        if (mark.Radius < 0) { Erase(surface, mark, stroke, null); return; }
-        var parts = stroke.Parts;
-        if ((parts.Count == 0 || parts[^1].Surface != surface) &&
-            !Targets.Visible(surface, surface.transform.TransformPoint(mark.Point))) return;
-        if (parts.Count == 0 || parts[^1].Surface != surface || parts[^1].Full)
-            parts.Add(new Batch(surface, ink, Math.Min(32000, order)));
-        var part = parts[^1];
+        if (!surface.Alive) return false;
+        if (mark.Radius < 0) return Erase(surface, mark, stroke, null);
+        var part = stroke.Parts.FindLast(p => p.Surface == surface);
+        if (part == null && surface is ColliderSurface box && !Targets.Visible(box.Collider, surface.Transform.TransformPoint(mark.Point), false))
+            return false;
+        if (!Stamper.Build(surface, mark)) return false;
+        if (part == null || part.Full)
+        {
+            part = new Batch(surface, inks[(int)stroke.Look], Math.Min(32000, order), (stroke.Look & Look.Glow) == 0, stroke);
+            stroke.Parts.Add(part);
+            if (surface is ModelSurface model && painted.Add(model)) models.Add(model);
+        }
         part.Stamp(mark);
         dirty.Add(part);
+        return true;
+    }
+
+    // Paint is a child of its object but not part of its LODGroup, so it has to disappear together with the object.
+    readonly HashSet<ModelSurface> painted = new();
+    readonly List<ModelSurface> models = new();
+    int checkedModel;
+
+    public void Follow(Camera camera)
+    {
+        if (models.Count == 0) return;
+        var eye = camera.transform.position;
+        float view = 2 * Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * .5f) / QualitySettings.lodBias;
+        for (int i = Math.Min(24, models.Count); i > 0 && models.Count > 0; i--)
+        {
+            checkedModel = (checkedModel + 1) % models.Count;
+            var model = models[checkedModel];
+            if (!model.Alive || model.Batches.Count == 0)
+            {
+                painted.Remove(model);
+                models.RemoveAt(checkedModel);
+                continue;
+            }
+            bool visible = model.Renderer.enabled && !model.Renderer.forceRenderingOff;
+            if (visible && model.CullHeight > 0)
+            {
+                float range = model.CullSize / (model.CullHeight * view);
+                visible = (model.Transform.position - eye).sqrMagnitude < range * range;
+            }
+            foreach (var part in model.Batches) part.Show(visible);
+        }
     }
 
     public void End() => active = null;
+
+    // Z only reaches the current picture of this player.
+    bool Reachable(Stroke s) => s.Piece == piece && s.Author == NativeBus.LocalPlayerId && (s.Wiping || s.Parts.Count > 0);
+
     public void Undo(bool forward)
     {
         End();
@@ -328,14 +416,32 @@ sealed partial class Paint : IDisposable
             Replay(restored, restored.Order);
             pending.Add(restored);
         }
-        else if (!forward && strokes.Count > 0)
-        {
-            var last = strokes.FindLast(s => s.Author == NativeBus.LocalPlayerId);
-            if (last == null) return;
-            if (last.Sent > 0) SendChange(Removal(last.Id));
-            Drop(last);
-            redo.Push(last);
-        }
+        else if (!forward && strokes.FindLast(Reachable) is { } last) Retract(last);
+    }
+
+    void Retract(Stroke stroke)
+    {
+        if (stroke.Sent > 0) SendChange(Removal(stroke.Id));
+        Drop(stroke);
+        redo.Push(stroke);
+    }
+
+    public bool HasPiece => strokes.Exists(s => !s.Wiping && Reachable(s));
+
+    public void NewPiece()
+    {
+        End();
+        redo.Clear();
+        piece++;
+    }
+
+    // Sponge strokes stay: taking them back would bring older paint out again.
+    public int DeletePiece()
+    {
+        End();
+        var mine = strokes.FindAll(s => !s.Wiping && Reachable(s));
+        for (int i = mine.Count - 1; i >= 0; i--) Retract(mine[i]);
+        return mine.Count;
     }
 
     void Replay(Stroke stroke, int order)
@@ -364,7 +470,7 @@ sealed partial class Paint : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         using (var w = new BinaryWriter(File.Create(path + ".tmp")))
         {
-            w.Write("Drip3");
+            w.Write("Drip4");
             var ids = strokes.SelectMany(s => s.Marks).Select(m => m.key).Distinct()
                 .Select((key, i) => (key, i)).ToDictionary(x => x.key, x => x.i);
             w.Write(ids.Count);
@@ -373,6 +479,7 @@ sealed partial class Paint : IDisposable
             foreach (var stroke in strokes)
             {
                 w.Write(stroke.Author);
+                w.Write((byte)stroke.Look);
                 w.Write(stroke.Marks.Count);
                 foreach (var (key, m) in stroke.Marks)
                 {
@@ -389,12 +496,14 @@ sealed partial class Paint : IDisposable
     {
         using var r = new BinaryReader(File.OpenRead(path));
         string version = r.ReadString();
-        if (version != "Drip1" && version != "Drip2" && version != "Drip3") throw new InvalidDataException("Unknown Drip format");
+        if (version is not ("Drip1" or "Drip2" or "Drip3" or "Drip4")) throw new InvalidDataException("Unknown Drip format");
         var names = Enumerable.Range(0, r.ReadInt32()).Select(_ => r.ReadString()).ToArray();
         int count = r.ReadInt32();
         for (int i = 0; i < count; i++)
         {
             var stroke = new Stroke { Author = version == "Drip1" ? NativeBus.LocalPlayerId : r.ReadString() };
+            // Older files know only soft paint that ignores the light.
+            stroke.Look = version == "Drip4" ? (Look)(r.ReadByte() & 3) : Look.Glow;
             int marks = r.ReadInt32();
             for (int j = 0; j < marks; j++)
                 stroke.Marks.Add((names[r.ReadInt32()], new Mark(Read(r), Read(r), r.ReadSingle(),
@@ -402,44 +511,16 @@ sealed partial class Paint : IDisposable
             Insert(stroke);
             stroke.Sent = marks;
         }
-        foreach (var name in names) Resolve(name);
+        foreach (var name in names)
+            if (Resolve(name) is ModelSurface model) model.Request();
         for (int i = 0; i < count; i++) Replay(strokes[i], i + 1);
         Flush();
     }
 
-    Collider Resolve(string name)
+    Surface Resolve(string name)
     {
-        if (surfaces.TryGetValue(name, out var existing)) return existing;
-        string[] sections = name.Split('/');
-        string root = Uri.UnescapeDataString(sections[1].Split('#')[0]);
-        var t = GameObject.Find("/" + root)?.transform;
-        if (t == null && root.EndsWith("(Clone)", StringComparison.Ordinal))
-            t = GameObject.Find(root)?.transform;
-        for (int j = 2; j < sections.Length && t != null; j++)
-        {
-            var fields = sections[j].Split('#', ':');
-            fields[0] = Uri.UnescapeDataString(fields[0]);
-            int index = int.Parse(fields[1]);
-            var child = index < t.childCount ? t.GetChild(index) : null;
-            t = child != null && child.name == fields[0] ? child : t.Find(fields[0]);
-        }
-        // Spawned camps are children of Map on the host and scene roots on peers.
-        if (t == null)
-        {
-            for (int j = 2; j < sections.Length; j++)
-            {
-                string child = Uri.UnescapeDataString(sections[j].Split('#')[0]);
-                if (!child.EndsWith("(Clone)", StringComparison.Ordinal)) continue;
-                string suffix = string.Join("/", sections.Skip(j).Select(x => Uri.UnescapeDataString(x.Split('#')[0])));
-                t = GameObject.Find("/" + suffix)?.transform;
-                if (t != null) break;
-            }
-        }
-        var components = t?.GetComponents<Collider>();
-        int slot = int.Parse(name.Split(':')[^1]);
-        if (components != null && slot >= 0 && slot < components.Length) return surfaces[name] = components[slot];
-        MelonLoader.MelonLogger.Warning("Drip could not locate surface " + name);
-        return surfaces[name] = null;
+        if (surfaces.TryGetValue(name, out var existing) && (existing == null || existing.Alive)) return existing;
+        return surfaces[name] = Surfaces.Resolve(name);
     }
 
     public void Dispose()
@@ -447,6 +528,7 @@ sealed partial class Paint : IDisposable
         ClearWater();
         Disconnect();
         foreach (var stroke in strokes) stroke.Clear();
-        Object.Destroy(ink); Object.Destroy(texture);
+        foreach (var ink in inks) Object.Destroy(ink);
+        Object.Destroy(soft); Object.Destroy(hard);
     }
 }

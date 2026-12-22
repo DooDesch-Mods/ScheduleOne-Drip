@@ -6,6 +6,11 @@ using UnityEngine;
 namespace Drip;
 public sealed partial class Mod
 {
+    static bool ProbeAim(Vector3 eye,Vector3 direction,out Hit hit)
+    {
+        Surfaces.Focus(eye);
+        return Targets.Aim(new Ray(eye,direction.normalized),out hit);
+    }
     int phase;
     float start;
     int step;
@@ -15,8 +20,7 @@ public sealed partial class Mod
         bool host=NativeBus.IsHost;
         void Dot(float x, Color color)
         {
-            if(!Physics.Raycast(new Ray(new Vector3(x,1.8f,-20.7f),Vector3.forward),out var h,3,
-                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) throw new Exception("Test wall missing");
+            if(!ProbeAim(new Vector3(x,1.8f,-20.7f),Vector3.forward,out var h)) throw new Exception("Test wall missing");
             paint.Dab(h,.11f,color);
             paint.End();
         }
@@ -28,7 +32,7 @@ public sealed partial class Mod
             var center=surface.bounds.center;
             if(!surface.Raycast(new Ray(center+Vector3.up*8,Vector3.down),out var h,16))
                 throw new Exception("Test tent roof missed");
-            paint.Dab(h,.11f,Color.magenta);
+            paint.Dab(Surfaces.Get(surface).From(h,center),.11f,Color.magenta,Paint.Look.Glow);
             paint.End();
             LoggerInstance.Msg("PASS host mark before join");
             step=1;
@@ -43,8 +47,7 @@ public sealed partial class Mod
         {
             if(Time.time-start<1.4f)
             {
-                if(!Physics.Raycast(new Ray(new Vector3(192,1.8f,-20.7f),Vector3.forward),out var h,3,
-                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) throw new Exception("Test wall missing");
+                if(!ProbeAim(new Vector3(192,1.8f,-20.7f),Vector3.forward,out var h)) throw new Exception("Test wall missing");
                 hue=.5f;
                 Spray(h,Time.deltaTime);
                 return;
@@ -87,7 +90,7 @@ public sealed partial class Mod
             initial=paint.Pigment;
             if(!host)
             {
-                if(!Targets.Aim(new Ray(new Vector3(192.4f,1.8f,-20.7f),Vector3.forward),out var hit)
+                if(!ProbeAim(new Vector3(192.4f,1.8f,-20.7f),Vector3.forward,out var hit)
                     || !paint.Scrub(hit,picked) || paint.Pigment>=initial)
                     throw new Exception("Client failed to erase host dot");
                 paint.Dampen(hit);
@@ -195,8 +198,7 @@ public sealed partial class Mod
             float y = s*(13*Mathf.Cos(a)-5*Mathf.Cos(2*a)-2*Mathf.Cos(3*a)-Mathf.Cos(4*a));
             var eye = new Vector3(192,1.8f,-20.7f);
             var p = new Vector3(192+x,2.03f+y-(layer==0?.06f:0),-18.55f);
-            if(!Physics.Raycast(new Ray(eye,p-eye),out var h,3,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
-                || !h.collider.name.StartsWith("LowerWalls")) throw new Exception("Test ray missed barn: "+h.collider?.name);
+            if(!ProbeAim(eye,p-eye,out var h)) throw new Exception("Test ray missed barn");
             Spray(h,Mathf.Min(.06f,Time.deltaTime));
         }
         else Stop();

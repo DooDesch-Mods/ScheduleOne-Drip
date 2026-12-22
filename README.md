@@ -17,10 +17,13 @@
 
 ## Features
 
-- A spray can with three caps (Liner, Classic, Fat), any color and adjustable flow.
-- Heavy spots start to drip.
+- Paint sticks to what you see: walls, doors, cars, benches, payphones, cabinets and other solid objects. It skips plants and people.
+- A spray can with three caps, any color and adjustable flow. The Liner draws a hard edge, Classic and Fat stay soft.
+- Normal paint takes the light around it. Glow paint shines at night.
+- Heavy spots start to drip, and so does a spot you spray about four times in a row. Paint dries in 7 seconds.
 - A sponge that wipes Drip paint off, with water and foam. It also removes the game's sprayed graffiti; `Z` does not bring that back.
-- Undo and redo your own strokes.
+- Undo and redo your own strokes, one mouse press at a time.
+- Start a new piece to protect the finished one from undo, or delete the current piece.
 - Paint is saved with the game and synced in co-op.
 - Text in English, German, Spanish, French, Italian, Japanese, Portuguese and Chinese.
 
@@ -38,8 +41,8 @@ Buy the **Drip Spray Can** ($35) and the **Drip Sponge** ($12) at a hardware sto
 | Input | Action |
 |---|---|
 | Left mouse | Spray or wipe |
-| Hold right mouse | Color, cap and flow |
-| Z | Undo |
+| Hold right mouse | Color, cap, flow, normal or glow paint, new piece, delete piece |
+| Z | Undo your last stroke in the current piece |
 | Shift + Z | Redo |
 
 ## Requirements
@@ -51,13 +54,13 @@ Buy the **Drip Spray Can** ($35) and the **Drip Sponge** ($12) at a hardware sto
 
 1. Install MelonLoader and S1API.
 2. Install Drip with your mod manager, or put `Drip.dll` into the game's `Mods` folder.
-3. In co-op, every player needs Drip.
+3. In co-op, every player needs the same Drip version.
 
 ## For developers
 
 - `Core.cs` is the frame loop, `Tools/` the can and the sponge, `Painting/` the paint layers and their sync, `Net/` the FishNet transport.
 - `Art/` holds the sources of the embedded models, textures, sound and the water shader.
-- The Debug build adds the console commands `driphelp` and `dripgive`, and the probes in `Debug/`, selected by the `DRIP_PROBE` environment variable.
+- The Debug build adds the console commands `driphelp`, `dripgive` and `dripcheck`, and the probes in `Debug/`, selected by the `DRIP_PROBE` environment variable.
 
 ## Use as a dependency
 

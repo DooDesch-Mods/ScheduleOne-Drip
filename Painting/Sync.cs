@@ -12,6 +12,10 @@ sealed partial class Paint
     int sequence;
     float nextBatch, nextJoin;
     bool joined;
+    // The digit is the packet format. Versions up to 1.1.1 ask without one and cannot read these packets.
+    const string OldJoin = "?", Join = "?4";
+    int attempts;
+    readonly HashSet<int> outdated = new();
     readonly HashSet<Guid> cancelled = new();
 #if DEBUG
     public int Visible => strokes.Count(s=>s.Parts.Count>0);
@@ -46,13 +50,13 @@ sealed partial class Paint
             if (later.Order > s.Order && later.Removed.Count > 0)
                 foreach (var part in s.Parts) later.Removed.Remove(part);
         s.Clear();
-        if (s.Marks.Count > 0 && s.Marks[0].mark.Radius < 0)
+        if (s.Wiping)
         {
             // A later peer's overlapping wipe can still cover the same vertices.
-            if (strokes.Any(x => x.Order > s.Order && x.Marks.Count > 0 && x.Marks[0].mark.Radius < 0)) Reapply();
+            if (strokes.Any(x => x.Order > s.Order && x.Wiping)) Reapply();
             else foreach (var (part, removed) in s.Removed)
             {
-                if (part.Surface == null) continue;
+                if (!part.Surface.Alive) continue;
                 part.Restore(removed);
                 dirty.Add(part);
             }
@@ -77,7 +81,18 @@ sealed partial class Paint
 
     static string Removal(Guid id) => "-" + id.ToString("N");
 
-    // Group consecutive samples on one collider to avoid repeating scene paths per point.
+    // A mark across several models alternates between their surfaces. Within one stroke marks on different
+    // surfaces do not overlap, so the unsent ones are sorted by surface to share a packet.
+    static void Group(Stroke s)
+    {
+        int count = s.Marks.Count - s.Sent;
+        if (count < 3) return;
+        var unsent = s.Marks.GetRange(s.Sent, count);
+        s.Marks.RemoveRange(s.Sent, count);
+        foreach (var group in unsent.GroupBy(m => m.key)) s.Marks.AddRange(group);
+    }
+
+    // Group consecutive samples on one surface to avoid repeating scene paths per point.
     static string Pack(Stroke s, int start, int limit, out int end)
     {
         using var buffer = new MemoryStream();
@@ -88,6 +103,7 @@ sealed partial class Paint
         w.Write(s.Id.ToByteArray());
         w.Write(s.Author);
         w.Write(s.Order);
+        w.Write((byte)s.Look);
         w.Write(start);
         w.Write(key);
         for (int i = start; i < end; i++)
@@ -112,7 +128,8 @@ sealed partial class Paint
         if (!joined && now >= nextJoin)
         {
             nextJoin = now + 4;
-            NativeBus.SendToHost("?");
+            NativeBus.SendToHost(Join);
+            if (++attempts == 5) MelonLogger.Warning("Drip gets no answer from the host. Every player needs the same Drip version.");
         }
         if (now >= nextBatch)
         {
@@ -120,6 +137,7 @@ sealed partial class Paint
             nextBatch = now + .06f;
             foreach (var s in pending)
             {
+                Group(s);
                 while (s.Sent < s.Marks.Count)
                     SendChange(Pack(s, s.Sent, s.Marks.Count, out s.Sent));
             }
@@ -160,7 +178,12 @@ sealed partial class Paint
         if (path == null) return;
         string author = NativeBus.PeerPlayerId(peer);
         if (string.IsNullOrEmpty(author)) return;
-        if (packet == "?")
+        if (packet == OldJoin)
+        {
+            if (outdated.Add(peer)) MelonLogger.Warning($"Drip ignores player {peer}: their Drip version is older than this one");
+            return;
+        }
+        if (packet == Join)
         {
             var queue = new Queue<string>();
             peers[peer] = queue;
@@ -201,10 +224,12 @@ sealed partial class Paint
         var id = new Guid(r.ReadBytes(16));
         if (cancelled.Contains(id)) return;
         string author = r.ReadString();
-        int order = r.ReadInt32(), start = r.ReadInt32();
+        int order = r.ReadInt32();
+        var look = (Look)r.ReadByte();
+        int start = r.ReadInt32();
         string key = r.ReadString();
         long bytes = b.Length - b.Position;
-        if (id == Guid.Empty || author.Length > 128 || sender != null && sender != author ||
+        if (id == Guid.Empty || (byte)look > 3 || author.Length > 128 || sender != null && sender != author ||
            bytes <= 0 || bytes % 32 != 0 || bytes > 96 * 32 || key.Length > 4096 || !key.StartsWith("/") || !key.Contains(':'))
             throw new InvalidDataException("Invalid Drip stroke header");
         var marks = new List<Mark>();
@@ -219,7 +244,7 @@ sealed partial class Paint
         bool known = byId.TryGetValue(id, out var s);
         if (known && s.Author != author) return;
         bool wiping = marks[0].Radius < 0;
-        if (marks.Any(m => (m.Radius < 0) != wiping) || known && (s.Marks[0].mark.Radius < 0) != wiping)
+        if (marks.Any(m => (m.Radius < 0) != wiping) || known && s.Wiping != wiping)
             throw new InvalidDataException("Mixed paint and sponge batch");
         if (sender == null && known && author == NativeBus.LocalPlayerId && s.Marks.Count > start)
         {
@@ -236,7 +261,7 @@ sealed partial class Paint
         var surface = Resolve(key);
         if (!known)
         {
-            s = new Stroke { Id = id, Author = author, Order = order };
+            s = new Stroke { Id = id, Author = author, Order = order, Look = look };
             Insert(s);
             if (sender == null) strokes.Sort((a, b) => a.Order.CompareTo(b.Order));
         }
@@ -246,7 +271,7 @@ sealed partial class Paint
             if (surface != null) Draw(s, surface, m, s.Order);
         }
         s.Sent = s.Marks.Count;
-        if (!wiping && strokes.Any(x => x.Order > s.Order && x.Marks.Count > 0 && x.Marks[0].mark.Radius < 0)) Reapply();
+        if (!wiping && strokes.Any(x => x.Order > s.Order && x.Wiping)) Reapply();
         if (sender != null)
         {
             SendChange(Pack(s, start, s.Sent, out _));

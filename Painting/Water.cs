@@ -48,8 +48,8 @@ sealed partial class Paint
         public bool AddWater(Mark mark, float now)
         {
             int start = pos.Count;
+            if (!Stamper.Build(Surface, mark)) return false;
             Stamp(mark);
-            if (start == pos.Count) return false;
             Spots.Add(new Spot(mark, start, pos.Count));
             while (times.Count < pos.Count) times.Add(new Vector2(now, 0));
             LastWet = now;
@@ -84,22 +84,21 @@ sealed partial class Paint
         }
     }
 
-    public void Dampen(RaycastHit hit)
+    public void Dampen(Hit hit)
     {
-        var c = hit.collider;
-        var t = c.transform;
-        var m = new Mark(t.InverseTransformPoint(hit.point), t.InverseTransformDirection(hit.normal), WipeRadius, default);
-        if (!WaterAt(c, m) || path != null && peers.Count == 0) return;
-        var key = Key(c);
+        var m = hit.Surface.Mark(hit.Point, hit.Normal, WipeRadius, default);
+        if (!WaterAt(hit.Surface, m) || path != null && peers.Count == 0) return;
+        var key = Remember(hit.Surface);
         if (!wetOutgoing.TryGetValue(key, out var marks)) wetOutgoing[key] = marks = new();
         marks.Add(m);
     }
 
-    bool WaterAt(Collider surface, Mark m)
+    bool WaterAt(Surface surface, Mark m)
     {
         if (!StartWater()) return false;
         float now = Time.time;
-        var scale = surface.transform.lossyScale;
+        surface.Sync();
+        var scale = surface.Scale;
         Batch dest = null;
         for (int i = water.Count - 1; i >= 0; i--)
         {
@@ -114,7 +113,7 @@ sealed partial class Paint
         }
         if (dest == null)
         {
-            dest = new Batch(surface, film, -1, true) { times = new(), Spots = new(), LastWet = now };
+            dest = new Batch(surface, film, -1, true, null) { times = new(), Spots = new(), LastWet = now };
             water.Add(dest);
         }
         if (!dest.AddWater(m, now)) return false;
@@ -130,7 +129,7 @@ sealed partial class Paint
         for (int i = water.Count - 1; i >= 0; i--)
         {
             var b = water[i];
-            if (b.Surface != null && now - b.LastWet < Lifetime) continue;
+            if (b.Surface.Alive && now - b.LastWet < Lifetime) continue;
             dirty.Remove(b);
             b.Dispose();
             water.RemoveAt(i);
@@ -173,8 +172,7 @@ sealed partial class Paint
         if (size <= 0 || size % 24 != 0 || size > 48 * 24 || key.Length > 4096 || !key.StartsWith("/") || !key.Contains(':'))
             throw new InvalidDataException("Invalid water packet");
         var surface = Resolve(key);
-        if (surface == null) return;
-        var t = surface.transform;
+        if (surface == null || !surface.Alive) return;
         bool applied = false;
         while (buf.Position < buf.Length)
         {
@@ -182,7 +180,7 @@ sealed partial class Paint
             var normal = Read(r);
             if (!(point.sqrMagnitude < 1e14f && Mathf.Abs(normal.sqrMagnitude - 1) < .05f))
                 throw new InvalidDataException("Invalid water sample");
-            if (Targets.Visible(surface, t.TransformPoint(point)))
+            if (surface is not ColliderSurface box || Targets.Visible(box.Collider, surface.Transform.TransformPoint(point), false))
                 applied |= WaterAt(surface, new Mark(point, normal, WipeRadius, default));
         }
         if (sender != null && applied) SendChange(packet);

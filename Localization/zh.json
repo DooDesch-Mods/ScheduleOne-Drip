@@ -13,5 +13,11 @@
   "Liner": "细",
   "Classic": "标准",
   "Fat": "粗",
-  "Flow   {0}%": "流量   {0}%"
+  "Flow   {0}%": "流量   {0}%",
+  "Normal paint": "普通颜料",
+  "Glow paint": "发光颜料",
+  "New piece": "新作品",
+  "New piece started": "已开始新作品",
+  "Delete piece": "删除作品",
+  "Click again to delete": "再次点击以删除"
 }

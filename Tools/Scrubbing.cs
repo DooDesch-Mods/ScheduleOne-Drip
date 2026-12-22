@@ -10,7 +10,7 @@ public sealed partial class Mod
     PlayerCamera dragCamera;
     Vector2 pointer, contact;
     Vector3 velocity, lastContact;
-    Collider lastSurface;
+    Surface lastSurface;
     float glide, turn, pressSpeed, reach;
     Quaternion lastRotation;
     Vector3 lastPosition, lastSize;
@@ -27,7 +27,7 @@ public sealed partial class Mod
         pointer = contact = Vector2.zero;
     }
 
-    bool DragAim(PlayerCamera pc, Camera cam, Ray ray, bool down, float dt, out RaycastHit h)
+    bool DragAim(PlayerCamera pc, Camera cam, Ray ray, bool down, float dt, out Hit h)
     {
 #if DEBUG
         if(shopStep==3) return Targets.Aim(ray,out h);
@@ -63,7 +63,7 @@ public sealed partial class Mod
         return Targets.Aim(ray, out h);
     }
 
-    void PlacePad(Transform cam, bool touching, RaycastHit hit, float dt)
+    void PlacePad(Transform cam, bool touching, Hit hit, float dt)
     {
         var t = sponge.transform;
         var rest = new Vector3(.173f, -.135f + .003f * Mathf.Sin(Time.time * 3), .345f);
@@ -71,13 +71,13 @@ public sealed partial class Mod
         float speed = 0;
         if (touching)
         {
-            var n = hit.normal;
-            var delta = hit.point - lastContact;
-            if (lastSurface == hit.collider && delta.sqrMagnitude < .36f && dt > 0)
+            var n = hit.Normal;
+            var delta = hit.Point - lastContact;
+            if (lastSurface != null && delta.sqrMagnitude < .36f && dt > 0)
                 velocity = Vector3.Lerp(velocity, Vector3.ProjectOnPlane(delta, n) / dt, 1 - Mathf.Exp(-21 * dt));
             else velocity = Vector3.zero;
-            lastContact = hit.point;
-            lastSurface = hit.collider;
+            lastContact = hit.Point;
+            lastSurface = hit.Surface;
             speed = Mathf.Clamp01(velocity.magnitude * 1.35f);
             var right = Vector3.ProjectOnPlane(cam.right, n).normalized;
             if (right.sqrMagnitude < .01f) right = Vector3.Cross(n, cam.up).normalized;
@@ -90,7 +90,7 @@ public sealed partial class Mod
             compression = Mathf.SmoothDamp(compression, .58f + .42f * speed, ref pressSpeed, .065f, 100, dt);
             lastSize = new Vector3(1.48f + compression * .14f, 1.52f - .54f * compression, 1.73f + .2f * compression);
             float lift = .024f * lastSize.y + .001f + .003f * speed;
-            lastPosition = cam.InverseTransformPoint(hit.point + n * lift);
+            lastPosition = cam.InverseTransformPoint(hit.Point + n * lift);
         }
         else
         {
@@ -100,7 +100,7 @@ public sealed partial class Mod
             compression = pressSpeed = 0;
         }
         reach = Mathf.MoveTowards(reach, touching ? 1 : 0, dt * (touching ? 12 : 8));
-        paint.Contact(hit.point, touching ? reach : 0);
+        paint.Contact(hit.Point, touching ? reach : 0);
         float blend = Mathf.SmoothStep(0, 1, reach);
         t.localPosition = Vector3.Lerp(rest, lastPosition, blend);
         t.localRotation = reach == 0 ? idle : Quaternion.Slerp(idle, lastRotation, blend);

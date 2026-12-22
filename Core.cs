@@ -56,6 +56,7 @@ public sealed partial class Mod : MelonMod
         var old = paint;
         paint = null;
         old?.Dispose();
+        Surfaces.Reset();
     }
 
     public override void OnApplicationQuit() => paint?.Dispose();
@@ -69,6 +70,9 @@ public sealed partial class Mod : MelonMod
     public override void OnUpdate()
     {
         if (!main || failed) return;
+#if DEBUG
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+#endif
         try { Tick(); }
         catch (Exception ex)
         {
@@ -79,6 +83,17 @@ public sealed partial class Mod : MelonMod
             ClosePicker();
             ReleaseCan();
         }
+#if DEBUG
+        if (checking != null) ticks.Add((float)clock.Elapsed.TotalSeconds);
+#endif
+    }
+
+    void TakeBack(bool forward)
+    {
+        runs.Clear();
+        wetPaint.Clear();
+        Stop();
+        paint.Undo(forward);
     }
 
     void Tick()
@@ -101,8 +116,10 @@ public sealed partial class Mod : MelonMod
 #if DEBUG
         DebugFolder(ref folder);
 #endif
+        Surfaces.Tick(camera.transform.position, held);
         paint ??= new Paint(folder);
         paint.Sync();
+        paint.Follow(camera);
         float dt = Mathf.Min(.06f, Time.deltaTime);
         Flow(dt);
         UpdateFoam(camera.transform, dt);
@@ -156,18 +173,15 @@ public sealed partial class Mod : MelonMod
         if (!palette) ClosePicker();
         if (Input.GetKeyDown(KeyCode.Z))
         {
-            runs.Clear();
-            wetPaint.Clear();
-            Stop();
-            paint.Undo(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+            TakeBack(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
             waitForRelease = true;
         }
         if (palette) waitForRelease = true;
         if (!primary) waitForRelease = false;
         bool down = !waitForRelease && !palette && primary;
         bool hit = spongeHeld ? DragAim(pc, camera, ray, down, dt, out var h) : Targets.Aim(ray, out h);
-        preview = hit ? camera.pixelHeight * (spongeHeld ? Paint.WipeRadius : Radius(h.distance)) /
-            (2 * h.distance * Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * .5f)) : 0;
+        preview = hit ? camera.pixelHeight * (spongeHeld ? Paint.WipeRadius : Radius(h.Distance)) /
+            (2 * h.Distance * Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * .5f)) : 0;
         if (spongeHeld)
         {
             if (down && hit)
@@ -177,7 +191,7 @@ public sealed partial class Mod : MelonMod
             }
             else
             {
-                Stop();
+                if (down) Pause(); else Stop();
                 StopSprayScrub();
             }
             UpdateSponge(aim, down && hit, h, dt);
@@ -185,6 +199,7 @@ public sealed partial class Mod : MelonMod
         else
         {
             if (down && hit) Spray(h, dt);
+            else if (down) Miss(ray, dt);
             else Stop();
             UpdateCan(aim, down, dt);
         }

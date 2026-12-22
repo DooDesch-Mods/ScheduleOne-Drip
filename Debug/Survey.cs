@@ -34,9 +34,9 @@ public sealed partial class Mod
         lastPointer=down?aim:Vector2.zero;
         if(age>1 && age<5 && phase==1 && wiping && reach==1)
         {
-            if(pc.CanLook || (sponge.transform.position-previous.point).magnitude>.06f ||
-               Vector3.Dot(sponge.transform.up,previous.normal)<.96f) throw new Exception("Scrub contact or look lock failed");
-            LoggerInstance.Msg($"PASS drag {previous.collider.name} at {contact}, velocity {velocity.magnitude:F2}");
+            if(pc.CanLook || (sponge.transform.position-previous.Point).magnitude>.06f ||
+               Vector3.Dot(sponge.transform.up,previous.Normal)<.96f) throw new Exception("Scrub contact or look lock failed");
+            LoggerInstance.Msg($"PASS drag {previous.Surface.Transform.name} at {contact}, velocity {velocity.magnitude:F2}");
             phase=2;
         }
         if(age>6.5f && phase==2)
@@ -239,7 +239,7 @@ public sealed partial class Mod
             if(!Physics.Raycast(ray,out var h,3.8f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) continue;
             original++;
             var c=h.collider;
-            bool ok=Targets.Visible(c,h.point);
+            bool ok=Targets.Visible(c,h.point,false);
             if(!ok) rejected++;
             if(seen.Add(c.GetInstanceID()))
                 LoggerInstance.Msg($"Survey {c.transform.parent?.name}/{c.name} {LayerMask.LayerToName(c.gameObject.layer)} old={h.distance:F2} visible={ok}");
