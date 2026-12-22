@@ -6,7 +6,7 @@
 
 > Spray freehand graffiti on Hyland Point, let it run, and scrub it off again.
 
-![Version](https://img.shields.io/badge/version-1.1.1-blue)
+![Version](https://img.shields.io/badge/version-1.2.0-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-purple)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3+-green)
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/drip.svg)](https://polyfill.doomods.com/mod/drip)
@@ -33,8 +33,9 @@
 
 | | |
 |---|---|
-| ![Color, cap and flow picker](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/palette.jpg) | ![The sponge scrubbing paint off a wall](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/wash.jpg) |
-| ![A sprayed heart with drips](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/heart.jpg) | ![Spray can and sponge in the hardware store](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/shop.jpg) |
+| ![Color menu with the last eight colors](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/palette.jpg) | ![The sponge scrubbing paint off a wall](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/wash.jpg) |
+| ![A pink heart across a wall and a locker](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/doors.jpg) | ![Glow paint on a payphone at night](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/glow.jpg) |
+| ![Fresh paint on a payphone](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/payphone.jpg) | ![Spray can and sponge in the hardware store](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/shop.jpg) |
 
 ## Controls
 

@@ -4,7 +4,7 @@
 
 > Spray freehand graffiti on Hyland Point, let it run, and scrub it off again.
 
-![Version](https://img.shields.io/badge/version-1.1.1-blue)
+![Version](https://img.shields.io/badge/version-1.2.0-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-purple)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3+-green)
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/drip.svg)](https://polyfill.doomods.com/mod/drip)
@@ -15,14 +15,21 @@
 
 ## Features
 
-- A spray can with three caps (Liner, Classic, Fat), any color and adjustable flow.
-- Heavy spots start to drip.
+- Paint sticks to what you see: walls, doors, cars, benches, payphones, cabinets and other solid objects. It skips plants and people.
+- A spray can with three caps, any color and adjustable flow. The Liner draws a hard edge, Classic and Fat stay soft.
+- Normal paint takes the light around it. Glow paint shines at night.
+- Heavy spots start to drip, and so does a spot you spray about four times in a row. Paint dries in 7 seconds.
 - A sponge that wipes Drip paint off, with water and foam. It also removes the game's sprayed graffiti; `Z` does not bring that back.
-- Undo and redo your own strokes.
+- The can shakes, rattles and kicks, colored mist shoots out of the nozzle, and fresh paint is wet and shiny until it dries.
+- The color menu keeps the last eight colors you sprayed, also after loading the save.
+- Undo and redo your own strokes, one mouse press at a time.
+- Start a new piece to protect the finished one from undo, or delete the current piece.
 - Paint is saved with the game and synced in co-op.
 - Text in English, German, Spanish, French, Italian, Japanese, Portuguese and Chinese.
 
-![Color, cap and flow picker](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/palette.jpg)
+![Color menu with the last eight colors](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/palette.jpg)
+
+![Glow paint on a payphone at night](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/glow.jpg)
 
 ![The sponge scrubbing paint off a wall](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Drip/main/docs/img/wash.jpg)
 
@@ -33,8 +40,8 @@ Buy the **Drip Spray Can** ($35) and the **Drip Sponge** ($12) at a hardware sto
 | Input | Action |
 |---|---|
 | Left mouse | Spray or wipe |
-| Hold right mouse | Color, cap and flow |
-| Z | Undo |
+| Hold right mouse | Color, recent colors, cap, flow, normal or glow paint, new piece, delete piece |
+| Z | Undo your last stroke in the current piece |
 | Shift + Z | Redo |
 
 ## Requirements
@@ -46,7 +53,7 @@ Buy the **Drip Spray Can** ($35) and the **Drip Sponge** ($12) at a hardware sto
 
 1. Install MelonLoader and S1API.
 2. Install Drip with your mod manager, or put `Drip.dll` into the game's `Mods` folder.
-3. In co-op, every player needs Drip.
+3. In co-op, every player needs the same Drip version.
 
 ## Community
 
