@@ -22,11 +22,10 @@ public sealed partial class Mod
         public bool Flying;
     }
 
-    void Wipe(RaycastHit h)
+    void Wipe(Hit h)
     {
-        float distance = wiping ? Vector3.Distance(previous.point, h.point) : 0;
-        bool same = wiping && previous.collider == h.collider && distance < .65f &&
-                  Vector3.Dot(previous.normal, h.normal) > .75f;
+        float distance = wiping ? Vector3.Distance(previous.Point, h.Point) : 0;
+        bool same = wiping && distance < .65f && Vector3.Dot(previous.Normal, h.Normal) > .5f;
         picked.Clear();
         if (same && distance < .006f && runs.Count == 0)
         {
@@ -36,9 +35,8 @@ public sealed partial class Mod
         int steps = same ? Mathf.CeilToInt(distance / .04f) : 1;
         for (int i = 1; i < steps; i++)
         {
-            var p = Vector3.Lerp(previous.point, h.point, (float)i / steps);
-            if (h.collider.Raycast(new Ray(p + h.normal * .04f, -h.normal), out var mid, .08f))
-                WipeAt(mid);
+            var toward = Vector3.Lerp(previous.Point, h.Point, (float)i / steps) - h.Origin;
+            if (Targets.Aim(new Ray(h.Origin, toward.normalized), out var mid)) WipeAt(mid);
         }
         WipeAt(h);
         previous = h;
@@ -47,21 +45,21 @@ public sealed partial class Mod
         if (!same || Time.time >= nextFoam || steps > 2) Foam(h, steps);
     }
 
-    void Foam(RaycastHit h, int steps)
+    void Foam(Hit h, int steps)
     {
         bool clean = picked.Count == 0;
         nextFoam = Time.time + Mathf.Lerp(.145f, .032f, glide);
-        var across = Vector3.Cross(h.normal, Mathf.Abs(h.normal.y) < .95f ? Vector3.up : Vector3.forward).normalized;
-        var up = Vector3.Cross(across, h.normal);
+        var across = Vector3.Cross(h.Normal, Mathf.Abs(h.Normal.y) < .95f ? Vector3.up : Vector3.forward).normalized;
+        var up = Vector3.Cross(across, h.Normal);
         float Range(float extent) => (float)(random.NextDouble() * 2 - 1) * extent;
         int clusters = clean ? 2 : Mathf.Min(5, 2 + steps + picked.Count);
         for (int i = 0; i < clusters && bubbles.Count < 210; i++)
         {
             float angle = Range(Mathf.PI);
             var edge = across * Mathf.Cos(angle) + up * Mathf.Sin(angle);
-            var origin = h.point + edge * (.106f + Range(.012f));
-            if (!h.collider.Raycast(new Ray(origin + h.normal * .05f, -h.normal), out var rim, .1f) ||
-               Vector3.Dot(h.normal, rim.normal) < .65f) continue;
+            var origin = h.Point + edge * (.106f + Range(.012f));
+            if (!Surfaces.Follow(h.Surface, new Ray(origin + h.Normal * .05f, -h.Normal), .1f, out var rim) ||
+               Vector3.Dot(h.Normal, rim.Normal) < .65f) continue;
             Color pigment = clean ? new Color(.77f, .94f, 1) : picked[i % picked.Count];
             pigment.a = 1;
             for (int j = 0; j < 4; j++)
@@ -72,9 +70,9 @@ public sealed partial class Mod
                 tint.a = clean ? .8f : 1;
                 bubbles.Add(new Bubble
                 {
-                    Position = rim.point + rim.normal * (size + .001f) + across * Range(.012f) + up * Range(.012f),
-                    Velocity = airborne ? edge * Range(.12f) + rim.normal * .16f + Vector3.up * .12f :
-                        Vector3.ProjectOnPlane(Vector3.down, rim.normal) * .018f,
+                    Position = rim.Point + rim.Normal * (size + .001f) + across * Range(.012f) + up * Range(.012f),
+                    Velocity = airborne ? edge * Range(.12f) + rim.Normal * .16f + Vector3.up * .12f :
+                        Vector3.ProjectOnPlane(Vector3.down, rim.Normal) * .018f,
                     Life = airborne ? .42f + Range(.09f) : .86f + Range(.26f),
                     Size = size,
                     Ink = tint,
@@ -84,12 +82,12 @@ public sealed partial class Mod
         }
     }
 
-    void WipeAt(RaycastHit h)
+    void WipeAt(Hit h)
     {
         paint.Dampen(h);
         Dry(h);
         if (paint.Scrub(h, picked))
-            runs.RemoveAll(r => r.Hit.collider == h.collider && (r.Hit.point - h.point).sqrMagnitude < Paint.WipeRadius * Paint.WipeRadius);
+            runs.RemoveAll(r => (r.Hit.Point - h.Point).sqrMagnitude < Paint.WipeRadius * Paint.WipeRadius);
     }
 
     void CreateScrub()
@@ -109,7 +107,7 @@ public sealed partial class Mod
         scrub = new ToolSound(sponge, sound);
     }
 
-    void UpdateSponge(Transform camera, bool pressed, RaycastHit hit, float dt)
+    void UpdateSponge(Transform camera, bool pressed, Hit hit, float dt)
     {
         if (sponge == null)
         {

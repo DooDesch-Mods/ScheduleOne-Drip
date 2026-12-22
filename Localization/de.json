@@ -13,5 +13,11 @@
   "Liner": "Fein",
   "Classic": "Normal",
   "Fat": "Breit",
-  "Flow   {0}%": "Druck   {0}%"
+  "Flow   {0}%": "Druck   {0}%",
+  "Normal paint": "Normale Farbe",
+  "Glow paint": "Leuchtfarbe",
+  "New piece": "Neues Bild",
+  "New piece started": "Neues Bild begonnen",
+  "Delete piece": "Bild löschen",
+  "Click again to delete": "Wirklich löschen?"
 }

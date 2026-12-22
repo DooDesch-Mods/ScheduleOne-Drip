@@ -16,7 +16,7 @@ public sealed partial class Mod
     readonly Dictionary<int, float> cleaned = new();
 
     // S1API's SpraySurface cannot clean a drawing and leaves out vehicle surfaces, so this calls the game.
-    void ScrubSpray(RaycastHit h, float dt)
+    void ScrubSpray(Hit h, float dt)
     {
         // Vehicles with a surface can spawn at any time, so the list is read again once per stroke of the sponge.
         // A scene-wide search every frame cost most of the frame time while scrubbing a plain wall.
@@ -25,7 +25,7 @@ public sealed partial class Mod
             sprays = Object.FindObjectsOfType<SpraySurface>();
             spraysStale = false;
         }
-        var spray = SprayAt(h.point);
+        var spray = SprayAt(h.Point);
         if (spray != scrubbed)
         {
             scrubbed = spray;

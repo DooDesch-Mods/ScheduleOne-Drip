@@ -10,9 +10,12 @@ public sealed partial class Mod
     int cap = 1;
     // English names double as translation keys.
     readonly string[] caps = { "Liner", "Classic", "Fat" };
-    readonly float[] widths = { .012f, .038f, .092f };
+    // The hard edge of the Liner fills more of its mark than the soft caps do.
+    readonly float[] widths = { .0085f, .038f, .092f };
+    bool glow;
+    Paint.Look Look => (glow ? Paint.Look.Glow : 0) | (cap == 0 ? Paint.Look.Hard : 0);
     float Radius(float distance) => widths[cap] * (.36f + distance * .78f);
-    RaycastHit previous;
+    Hit previous;
     readonly List<Run> runs = new();
 
     // A drip running down from a spot that got too much paint.
@@ -20,46 +23,70 @@ public sealed partial class Mod
     {
         public Guid Owner;
         public float Travel;
-        public RaycastHit Hit;
+        public Hit Hit;
         public float Width, Remaining, Speed;
         public Color Color;
     }
 
-    void Stop()
+    // The mouse is held but points at nothing. The stroke stays open, so one press is one undo step.
+    void Pause()
     {
-        if (!spraying && !wiping) return;
         wiping = false;
         spraying = false;
         previous = default;
+    }
+
+    void Stop()
+    {
+        Pause();
+        lastAim = Vector3.zero;
         paint.End();
     }
 
-    void Spray(RaycastHit hit, float dt)
+    // Where the can pointed in the last frame, also when nothing was there. Zero at the start of a mouse press.
+    Vector3 lastAim;
+
+    // Fills the way the aim took since the last frame and returns the ink for one mark. Rays from the eye find every
+    // surface on the way, so a fast stroke is as closed across edges and off the end of an object as on a wall.
+    Color Sweep(Vector3 eye, Vector3 toward, float distance, float dt)
     {
-        float radius = Radius(hit.distance);
-        float travel = spraying ? Vector3.Distance(previous.point, hit.point) : 0;
-        bool continuous = spraying && previous.collider == hit.collider && travel < .65f &&
-                          Vector3.Dot(previous.normal, hit.normal) > .75f;
-        int n = continuous ? Mathf.Clamp(Mathf.CeilToInt(travel / (radius * .34f)), 1, 96) : 1;
+        float radius = Radius(distance);
+        var from = spraying ? (previous.Point - eye).normalized : lastAim;
+        toward = toward.normalized;
+        float travel = from == Vector3.zero ? 0 : Vector3.Angle(from, toward) * Mathf.Deg2Rad;
+        int n = travel is > 0 and < 1 ? Mathf.Clamp(Mathf.CeilToInt(travel * distance / (radius * .34f)), 1, 96) : 1;
         var ink = Ink;
-        ink.a = 1 - Mathf.Exp(-pressure * dt * 28 / n);
+        // Single marks of a hard edge show as a row of circles unless they cover well.
+        ink.a = 1 - Mathf.Exp(-pressure * dt * (cap == 0 ? 112 : 28) / n);
         for (int i = 1; i < n; i++)
-        {
-            float f = (float)i / n;
-            var p = Vector3.Lerp(previous.point, hit.point, f);
-            var normal = Vector3.Lerp(previous.normal, hit.normal, f);
-            if (hit.collider.Raycast(new Ray(p + normal * .05f, -normal), out var mid, .1f))
-                paint.Dab(mid, radius, ink);
-        }
-        Guid owner = paint.Dab(hit, radius, ink);
-        var down = Vector3.ProjectOnPlane(Vector3.down, hit.normal);
-        var spot = down.sqrMagnitude > .0625f ? Deposit(hit, radius, dt * pressure) : null;
+            if (Targets.Aim(new Ray(eye, Vector3.Lerp(from, toward, (float)i / n).normalized), out var mid))
+                paint.Dab(mid, Radius(mid.Distance), ink, Look);
+        lastAim = toward;
+        return ink;
+    }
+
+    // The can points at nothing. What it passed on the way out still gets its paint.
+    void Miss(Ray ray, float dt)
+    {
+        if (spraying) Sweep(ray.origin, ray.direction, previous.Distance, dt);
+        else lastAim = ray.direction;
+        Pause();
+    }
+
+    void Spray(Hit hit, float dt)
+    {
+        float radius = Radius(hit.Distance);
+        var ink = Sweep(hit.Origin, hit.Point - hit.Origin, hit.Distance, dt);
+        Guid owner = paint.Dab(hit, radius, ink, Look);
+        var down = Vector3.ProjectOnPlane(Vector3.down, hit.Normal);
+        var spot = down.sqrMagnitude > .0625f ? Deposit(hit, radius, dt) : null;
         if (spot != null && spot.Amount > .41f && runs.Count < 14)
         {
             spot.Amount = .16f;
+            Relieve(spot);
             float offset = (float)random.NextDouble() - .5f;
-            var start = hit.point + Vector3.Cross(down.normalized, hit.normal) * radius * offset;
-            if (hit.collider.Raycast(new Ray(start + hit.normal * .035f, -hit.normal), out var head, .07f))
+            var start = hit.Point + Vector3.Cross(down.normalized, hit.Normal) * radius * offset;
+            if (Surfaces.Follow(hit.Surface, new Ray(start + hit.Normal * .035f, -hit.Normal), .07f, out var head))
                 runs.Add(new Run
                 {
                     Hit = head,
@@ -89,15 +116,14 @@ public sealed partial class Mod
             for (int j = 0; j < steps; j++)
             {
                 var h = run.Hit;
-                var down = Vector3.ProjectOnPlane(Vector3.down, h.normal);
-                if (h.collider == null || down.magnitude < .25f || !h.collider.Raycast(
-                    new Ray(h.point + down.normalized * (length / steps) + h.normal * .015f, -h.normal), out run.Hit, .03f))
+                var down = Vector3.ProjectOnPlane(Vector3.down, h.Normal);
+                if (!h.Surface.Alive || down.magnitude < .25f || !Surfaces.Follow(h.Surface,
+                    new Ray(h.Point + down.normalized * (length / steps) + h.Normal * .015f, -h.Normal), .03f, out run.Hit))
                 { run.Remaining = 0; break; }
                 run.Remaining -= length / steps;
-                paint.Dab(run.Hit, run.Width * (run.Remaining < .006f ? 1.48f : 1), run.Color, run.Owner);
+                paint.Dab(run.Hit, run.Width * (run.Remaining < .006f ? 1.48f : 1), run.Color, owner: run.Owner);
             }
             if (run.Remaining <= 0) runs.RemoveAt(i);
         }
-        if (!spraying && !wiping && runs.Count == 0) paint.End();
     }
 }

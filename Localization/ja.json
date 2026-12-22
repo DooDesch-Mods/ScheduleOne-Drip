@@ -13,5 +13,11 @@
   "Liner": "細",
   "Classic": "標準",
   "Fat": "太",
-  "Flow   {0}%": "噴射量   {0}%"
+  "Flow   {0}%": "噴射量   {0}%",
+  "Normal paint": "通常の塗料",
+  "Glow paint": "発光する塗料",
+  "New piece": "新しい作品",
+  "New piece started": "新しい作品を開始",
+  "Delete piece": "作品を削除",
+  "Click again to delete": "もう一度クリックで削除"
 }

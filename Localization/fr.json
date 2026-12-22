@@ -13,5 +13,11 @@
   "Liner": "Fin",
   "Classic": "Classique",
   "Fat": "Large",
-  "Flow   {0}%": "Débit   {0}%"
+  "Flow   {0}%": "Débit   {0}%",
+  "Normal paint": "Peinture normale",
+  "Glow paint": "Peinture lumineuse",
+  "New piece": "Nouveau dessin",
+  "New piece started": "Nouveau dessin créé",
+  "Delete piece": "Effacer le dessin",
+  "Click again to delete": "Vraiment effacer ?"
 }

@@ -17,6 +17,8 @@ public sealed partial class Mod
     float preview, lastHue = -1, noticeUntil;
     string notice;
     int drag;
+    bool confirmDelete;
+    float startedUntil;
 
     void Notice(string text) { notice = text; noticeUntil = Time.unscaledTime + 2; }
     void ClosePicker()
@@ -25,6 +27,8 @@ public sealed partial class Mod
         if (picker.activeUIElements.Count == 0) { picker.LockMouse(); picker.SetCanLook(true); }
         picker = null;
         drag = 0;
+        confirmDelete = false;
+        startedUntil = 0;
     }
 
     static Texture2D Texture(int size, Func<float, float, Color> sample)
@@ -202,8 +206,8 @@ public sealed partial class Mod
             return;
         }
         if (spectrum == null) spectrum = Texture(128, (x, y) => Color.HSVToRGB(1 - y, 1, 1));
-        float left = cx - 150, top = cy - 174;
-        Fill(new Rect(left - 16, top - 16, 332, 350), new Color(.045f, .05f, .07f, .97f));
+        float left = cx - 150, top = cy - 213;
+        Fill(new Rect(left - 16, top - 16, 332, 426), new Color(.045f, .05f, .07f, .97f));
         GUI.Label(new Rect(left, top, 230, 25), "DRIP     /     " + L10n.T(caps[cap]));
         Fill(new Rect(left + 242, top, 58, 20), Ink);
         var square = new Rect(left, top + 34, 258, 198);
@@ -214,6 +218,15 @@ public sealed partial class Mod
 #if DEBUG
         if(controls && phase==2) { mouse = hues.center; click = true; }
 #endif
+        var choices = new[]
+        {
+            new Rect(left, top + 326, 147, 29), new Rect(left + 153, top + 326, 147, 29),
+            new Rect(left, top + 365, 147, 29), new Rect(left + 153, top + 365, 147, 29)
+        };
+#if DEBUG
+        CheckMouse(choices, ref mouse, ref click);
+#endif
+        bool pressed = click && drag == 0;
         if (!click) drag = 0;
         else if (drag == 0) drag = square.Contains(mouse) ? 1 : hues.Contains(mouse) ? 2 : flow.Contains(mouse) ? 3 : 4;
         if (drag == 1)
@@ -243,5 +256,43 @@ public sealed partial class Mod
             GUI.Box(button, L10n.T(caps[i]));
             if (cap == i) Fill(new Rect(button.x, button.yMax, 96, 3), Ink);
         }
+        for (int i = 0; i < 2; i++)
+        {
+            var button = choices[i];
+            if (pressed && button.Contains(mouse)) glow = i == 1;
+            GUI.Box(button, L10n.T(i == 0 ? "Normal paint" : "Glow paint"));
+            if (glow == (i == 1)) Fill(new Rect(button.x, button.yMax, 147, 3), Ink);
+        }
+        PieceButtons(choices[2], choices[3], mouse, pressed);
+    }
+
+    void PieceButtons(Rect start, Rect delete, Vector2 mouse, bool pressed)
+    {
+        bool any = paint != null && paint.HasPiece;
+        if (!any) confirmDelete = false;
+        if (pressed)
+        {
+            bool confirmed = confirmDelete && delete.Contains(mouse);
+            confirmDelete = !confirmDelete && any && delete.Contains(mouse);
+            if (confirmed)
+            {
+                // A drip still running belongs to a stroke that is about to go.
+                runs.Clear();
+                wetPaint.Clear();
+                LoggerInstance.Msg($"Deleted the current piece, {paint.DeletePiece()} strokes");
+            }
+            if (any && start.Contains(mouse))
+            {
+                paint.NewPiece();
+                startedUntil = Time.unscaledTime + 1.6f;
+            }
+        }
+        // Both buttons act on the current piece, so they fade while it is empty.
+        GUI.color = any || startedUntil > Time.unscaledTime ? Color.white : new Color(1, 1, 1, .4f);
+        GUI.Box(start, L10n.T(startedUntil > Time.unscaledTime ? "New piece started" : "New piece"));
+        GUI.color = any ? Color.white : new Color(1, 1, 1, .4f);
+        if (confirmDelete) Fill(delete, new Color(.72f, .12f, .14f));
+        GUI.Box(delete, L10n.T(confirmDelete ? "Click again to delete" : "Delete piece"));
+        GUI.color = Color.white;
     }
 }
