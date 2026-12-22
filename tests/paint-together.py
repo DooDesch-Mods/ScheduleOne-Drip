@@ -57,6 +57,7 @@ def main():
     parser.add_argument("--host", required=True)
     parser.add_argument("--client", required=True)
     parser.add_argument("--shots", action="store_true")
+    parser.add_argument("--only", help="comma separated checks, for example cover,rejoin")
     args = parser.parse_args()
     games = {"host": Game(args.host), "client": Game(args.client)}
     failed = passed = 0
@@ -67,6 +68,8 @@ def main():
         # Clearing is a console command that only empties the machine it runs on.
         run(game, "clear")
     for who, check, place in STEPS:
+        if args.only and check not in args.only.split(","):
+            continue
         if place != last:
             for offset, game in enumerate(games.values()):
                 # Side by side, so neither blocks the other.
