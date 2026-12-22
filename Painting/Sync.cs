@@ -14,6 +14,8 @@ sealed partial class Paint
     bool joined;
     // The digit is the packet format. Versions up to 1.1.1 ask without one and cannot read these packets.
     const string OldJoin = "?", Join = "?4";
+    // Follows the last stroke that was there before a client joined.
+    const string EndOfPast = "=";
     int attempts;
     readonly HashSet<int> outdated = new();
     readonly HashSet<Guid> cancelled = new();
@@ -42,6 +44,7 @@ sealed partial class Paint
     void Drop(Stroke s)
     {
         pending.Remove(s);
+        Dull(s);
         byId.Remove(s.Id);
         if (path == null && s.Author == NativeBus.LocalPlayerId) cancelled.Add(s.Id);
         strokes.Remove(s);
@@ -124,6 +127,7 @@ sealed partial class Paint
     public void Sync()
     {
         DryWater();
+        DryShine();
         float now = Time.unscaledTime;
         if (!joined && now >= nextJoin)
         {
@@ -190,6 +194,7 @@ sealed partial class Paint
             queue.Enqueue("!");
             foreach (var s in strokes)
                 for (int i = 0; i < s.Sent;) queue.Enqueue(Pack(s, i, s.Sent, out i));
+            queue.Enqueue(EndOfPast);
             MelonLogger.Msg($"Drip host queued {strokes.Count} strokes for peer {peer}");
             return;
         }
@@ -200,6 +205,7 @@ sealed partial class Paint
     {
         if (path != null) return;
         if (packet == "!") { joined = true; MelonLogger.Msg("Drip joined host canvas"); return; }
+        if (packet == EndOfPast) { caughtUp = true; return; }
         Apply(packet, null);
     }
 
@@ -265,11 +271,13 @@ sealed partial class Paint
             Insert(s);
             if (sender == null) strokes.Sort((a, b) => a.Order.CompareTo(b.Order));
         }
+        fresh = sender != null || caughtUp;
         foreach (var m in marks)
         {
             s.Marks.Add((key, m));
             if (surface != null) Draw(s, surface, m, s.Order);
         }
+        fresh = false;
         s.Sent = s.Marks.Count;
         if (!wiping && strokes.Any(x => x.Order > s.Order && x.Wiping)) Reapply();
         if (sender != null)

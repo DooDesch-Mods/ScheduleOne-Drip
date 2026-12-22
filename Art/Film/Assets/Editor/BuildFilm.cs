@@ -7,16 +7,17 @@ public static class BuildFilm
 {
     public static void Build()
     {
-        const string file="Assets/Film.shader";
-        var shader=AssetDatabase.LoadAssetAtPath<Shader>(file);
-        if(!shader) throw new Exception("Film shader missing");
-        if(ShaderUtil.ShaderHasError(shader))
+        string[] files={"Assets/Film.shader","Assets/Gloss.shader"};
+        foreach(var file in files)
         {
+            var shader=AssetDatabase.LoadAssetAtPath<Shader>(file);
+            if(!shader) throw new Exception(file+" missing");
+            if(!ShaderUtil.ShaderHasError(shader)) continue;
             foreach(var m in ShaderUtil.GetShaderMessages(shader)) Debug.LogError($"{m.line}: {m.message}");
-            throw new Exception("Film shader import failed");
+            throw new Exception(file+" import failed");
         }
         Directory.CreateDirectory("Output");
-        var build=new AssetBundleBuild { assetBundleName="dripfilm",assetNames=new[]{file} };
+        var build=new AssetBundleBuild { assetBundleName="dripfilm",assetNames=files };
         if(!BuildPipeline.BuildAssetBundles("Output",new[]{build},BuildAssetBundleOptions.ChunkBasedCompression|BuildAssetBundleOptions.StrictMode, BuildTarget.StandaloneWindows64))
             throw new Exception("Film bundle failed");
         File.Copy("Output/dripfilm","../dripfilm",true);

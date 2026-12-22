@@ -143,11 +143,11 @@ public sealed partial class Mod
             ray=new Ray(new Vector3(192,2.4f,-20.7f),Vector3.forward);
             if(Time.time-washStart>1 && !cleanChecked)
             {
-                if(bubbles.Count==0 || picked.Count!=0 || paint.Count!=2 || paint.Pigment!=initial)
+                if(BubbleCount==0 || picked.Count!=0 || paint.Count!=2 || paint.Pigment!=initial)
                     throw new Exception("Clean bubbles missing or changed canvas");
                 CheckSound(scrub,.08f*.18f);
                 cleanChecked=true;
-                LoggerInstance.Msg($"PASS clean surface, {bubbles.Count} bubbles, unchanged canvas");
+                LoggerInstance.Msg($"PASS clean surface, {BubbleCount} bubbles, unchanged canvas");
             }
             return;
         }
@@ -158,7 +158,7 @@ public sealed partial class Mod
         if(washStep==2)
         {
             float elapsed=Time.time-washStart;
-            if(picked.Count>=2 && bubbles.Count>0) multicolor=true;
+            if(picked.Count>=2 && BubbleCount>0) multicolor=true;
             if(!heard && scrub!=null && scrub.Source.isPlaying && scrub.Source.timeSamples>0 && picked.Count>0 && elapsed>1)
             {
                 CheckSound(scrub,.135f*(.18f+.82f*glide));

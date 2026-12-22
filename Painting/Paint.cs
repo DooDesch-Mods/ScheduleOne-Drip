@@ -269,6 +269,8 @@ sealed partial class Paint : IDisposable
             var dot = ((Look)look & Look.Hard) != 0 ? hard : soft;
             inks[look] = ((Look)look & Look.Glow) != 0 ? new Material(Shader.Find("Sprites/Default")) { mainTexture = dot } : LitInk(dot);
         }
+        // Loading the shaders takes a moment, which would show at the first stroke.
+        if (StartWater()) StartGloss();
         if (File.Exists(path)) Load();
         Connect();
     }
@@ -292,7 +294,7 @@ sealed partial class Paint : IDisposable
 
     // Sprites/Default ignores the light, which makes paint shine at night. The particle shader takes the light of
     // the scene and still multiplies the vertex colors.
-    static Material LitInk(Texture2D dot)
+    public static Material LitInk(Texture2D dot)
     {
         var shader = Shader.Find("Universal Render Pipeline/Particles/Simple Lit");
         if (shader == null)
@@ -333,6 +335,7 @@ sealed partial class Paint : IDisposable
         }
         var stroke = owner == default ? active : byId[owner];
         var mark = hit.Surface.Mark(hit.Point, hit.Normal, radius, color);
+        fresh = true;
         Draw(stroke, hit.Surface, mark, stroke.Order);
         stroke.Marks.Add((Remember(hit.Surface), mark));
         // An object is built from several models, and a mark across their seam belongs on each of them.
@@ -345,6 +348,7 @@ sealed partial class Paint : IDisposable
                 if (Draw(stroke, surface, mark, stroke.Order)) stroke.Marks.Add((Remember(surface), mark));
             }
         }
+        fresh = false;
         pending.Add(stroke);
         return stroke.Id;
     }
@@ -365,6 +369,7 @@ sealed partial class Paint : IDisposable
         }
         part.Stamp(mark);
         dirty.Add(part);
+        if (fresh) Shine(surface, mark, stroke);
         return true;
     }
 
@@ -525,6 +530,7 @@ sealed partial class Paint : IDisposable
 
     public void Dispose()
     {
+        ClearShine();
         ClearWater();
         Disconnect();
         foreach (var stroke in strokes) stroke.Clear();

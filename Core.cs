@@ -122,7 +122,7 @@ public sealed partial class Mod : MelonMod
         paint.Follow(camera);
         float dt = Mathf.Min(.06f, Time.deltaTime);
         Flow(dt);
-        UpdateFoam(camera.transform, dt);
+        suds?.Update(camera.transform, dt);
         paint.Flush();
 #if DEBUG
         if (DebugDrive(load, inv, camera, folder)) return;
@@ -162,6 +162,7 @@ public sealed partial class Mod : MelonMod
             ClosePicker();
             Stop();
             if (can != null) can.SetActive(false);
+            UpdateMist(aim, dt);
             return;
         }
         if (palette && picker == null)
@@ -203,6 +204,7 @@ public sealed partial class Mod : MelonMod
             else Stop();
             UpdateCan(aim, down, dt);
         }
+        UpdateMist(aim, dt);
         paint.Flush();
     }
 }

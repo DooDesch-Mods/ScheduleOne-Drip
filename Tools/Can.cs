@@ -10,7 +10,6 @@ public sealed partial class Mod
     GameObject can;
     Transform nozzle;
     ToolSound hiss;
-    AudioClip clip;
     Material accent;
     Texture2D spectrum, mix, ring;
     PlayerCamera picker;
@@ -119,25 +118,16 @@ public sealed partial class Mod
         var materials = new[]{wrap,Lacquer(new Color(.82f,.85f,.94f),.65f,.58f),
             Lacquer(new Color(.14f,.10f,.24f),.5f),accent,Lacquer(new Color(1,.95f,.8f),.33f)};
         LoadTool("Drip.mesh", can.transform, nozzle, materials);
-        var samples = new float[22050];
-        float prev = 0;
-        for (int i = 0; i < samples.Length; i++)
-        {
-            float s = (float)random.NextDouble() - .5f;
-            samples[i] = (s - prev * .8f) * .43f;
-            prev = s;
-        }
-        clip = AudioClip.Create("Drip mist", samples.Length, 1, 22050, false);
-        if (!clip.SetData(samples, 0)) LoggerInstance.Warning("Drip hiss audio unavailable");
-        hiss = new ToolSound(can, clip);
+        CreateSounds();
     }
 
     void ReleaseCan()
     {
         ReleaseSponge();
+        ReleaseFeel();
         foreach (var asset in modelAssets) if (asset != null) Object.Destroy(asset);
         modelAssets.Clear();
-        foreach (Object o in new Object[] { can, clip, mix, ring, spectrum })
+        foreach (Object o in new Object[] { can, mix, ring, spectrum })
             if (o != null) Object.Destroy(o);
         can = null;
         lastHue = -1;
@@ -145,15 +135,13 @@ public sealed partial class Mod
 
     void UpdateCan(Transform camera, bool down, float dt)
     {
-        if (can == null) CreateCan(camera);
-        if (!can.activeSelf) can.SetActive(true);
+        bool drawn = can == null;
+        if (drawn) CreateCan(camera);
+        if (!can.activeSelf) { can.SetActive(true); drawn = true; }
+        if (drawn) Shake();
         accent.color = Ink;
-        float bob = .002f * Mathf.Sin(Time.time * 3);
-        can.transform.localPosition = new Vector3(.164f, -.139f + bob, .309f);
-        can.transform.localRotation = Quaternion.Euler(down ? 12 : 5, 23, 14);
-        nozzle.localPosition = Vector3.up * (down ? -.003f : 0);
-        hiss.Source.pitch = 1.15f - cap * .13f;
-        hiss.Update(down, .22f * pressure, 3, dt);
+        MoveCan(down, dt);
+        SoundCan(down, dt);
     }
 
     GUIStyle fill;

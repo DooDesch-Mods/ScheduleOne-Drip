@@ -13,6 +13,7 @@ namespace Drip;
 public sealed partial class Mod
 {
     bool autoHold, autoPress, autoPalette;
+    int BubbleCount => suds?.Items.Count ?? 0;
     string autoClick;
     Vector2 autoAim;
     object checking;
@@ -33,16 +34,19 @@ public sealed partial class Mod
             "old" => CheckOld(),
             "wipe" => CheckWipe(),
             "speed" => CheckSpeed(),
+            "juice" => CheckJuice(),
+            "burst" => CheckBurst(),
             "materials" => CheckMaterials(parts.Length > 2 ? parts[2] : ""),
             "menu" => CheckMenu(parts.Length > 2 ? parts[2] : "on"),
             "clear" => CheckClear(),
             "digest" => CheckDigest(),
             "rejoin" => CheckRejoin(),
+            "wet" => CheckWet(),
             _ => null
         };
         if (run == null)
         {
-            MelonLogger.Msg("[Check] names: aim looks cover passes undo piece reload old wipe speed clear digest rejoin materials [name] menu [on|off] click [normal|glow|new|delete]");
+            MelonLogger.Msg("[Check] names: aim looks cover passes undo piece reload old wipe speed juice burst wet clear digest rejoin materials [name] menu [on|off] click [normal|glow|new|delete]");
             return;
         }
         if (checking != null) MelonCoroutines.Stop(checking);
@@ -151,6 +155,14 @@ public sealed partial class Mod
         float limit = Time.time + 20;
         while (paint.Count < count && Time.time < limit) yield return null;
         Verdict(paint.Count == count, $"joined again, strokes {count} -> {paint.Count}");
+        Verdict(paint.ShineCount == 0, $"paint from before is dry, {paint.ShineCount} wet spots");
+    }
+
+    // Right after another player sprayed.
+    IEnumerator CheckWet()
+    {
+        Verdict(paint.ShineCount > 0, $"{paint.ShineCount} wet spots from the other player");
+        yield break;
     }
 
     IEnumerator CheckAim()
@@ -383,6 +395,72 @@ public sealed partial class Mod
         TakeBack(false);
         Verdict(paint.Pigment == painted, $"undo sponge {paint.Pigment}");
         TakeBack(false);
+    }
+
+    int MistCount => (mist?.Items.Count ?? 0) + (neon?.Items.Count ?? 0);
+
+    IEnumerator Pass(float seconds)
+    {
+        for (float end = Time.time + seconds; Time.time < end;) yield return null;
+    }
+
+    // What the can does besides painting: shaking, kick, mist, specks and the shine of fresh paint.
+    IEnumerator CheckJuice()
+    {
+        var ready = Ready();
+        while (ready.MoveNext()) yield return ready.Current;
+        var (oldCap, oldHue, oldGlow) = (cap, hue, glow);
+        (cap, glow) = (1, false);
+        var wait = Pass(1);
+        while (wait.MoveNext()) yield return wait.Current;
+        int before = knocks;
+        hue = Mathf.Repeat(hue + .4f, 1);
+        wait = Pass(1);
+        while (wait.MoveNext()) yield return wait.Current;
+        Verdict(knocks - before is >= 5 and <= 8, $"new color shakes the can, {knocks - before} knocks");
+        Verdict(MistCount == 0 && paint.ShineCount == 0, $"at rest {MistCount} mist, {paint.ShineCount} shine");
+
+        int strokes = paint.Count, marks = specks, pigment = paint.Pigment, most = 0;
+        float back = 0;
+        for (float start = Time.time; Time.time < start + 2;)
+        {
+            autoAim = new Vector2(Mathf.Sin((Time.time - start) * 3) * 8, -4);
+            autoPress = true;
+            yield return null;
+            back = Mathf.Min(back, kick);
+            most = Math.Max(most, MistCount);
+        }
+        Verdict(back is < -.003f and > -.03f, $"kick {back * 1000:F1} mm");
+        Verdict(most is > 20 and <= 200, $"up to {most} mist");
+        Verdict(specks - marks > 5, $"{specks - marks} specks");
+        Verdict(hiss.Source.isPlaying && hiss.Source.clip == mists[cap], $"hiss {hiss.Source.clip.name} at {hiss.Source.volume:F3}");
+        Verdict(paint.ShineCount > 5, $"{paint.ShineCount} wet spots");
+        autoPress = false;
+        wait = Pass(1.2f);
+        while (wait.MoveNext()) yield return wait.Current;
+        Verdict(MistCount == 0 && !hiss.Source.isPlaying, $"after release {MistCount} mist, hiss {hiss.Source.isPlaying}");
+        wait = Pass(7);
+        while (wait.MoveNext()) yield return wait.Current;
+        Verdict(paint.ShineCount == 0, $"dry after 8 s, {paint.ShineCount} wet spots");
+        Verdict(paint.Count == strokes + 1, $"one stroke with its specks, {paint.Count - strokes}");
+        TakeBack(false);
+        Verdict(paint.Pigment == pigment, $"undo takes the specks too, pigment {paint.Pigment} of {pigment}");
+        (cap, hue, glow) = (oldCap, oldHue, oldGlow);
+    }
+
+    // Keeps spraying for ten seconds, long enough to take a picture of it.
+    IEnumerator CheckBurst()
+    {
+        var ready = Ready();
+        while (ready.MoveNext()) yield return ready.Current;
+        MelonLogger.Msg("[Check] spraying");
+        for (float start = Time.time; Time.time < start + 10;)
+        {
+            float t = Time.time - start;
+            autoAim = new Vector2(Mathf.Sin(t * 2) * 12, -6 + t);
+            autoPress = true;
+            yield return null;
+        }
     }
 
     IEnumerator CheckSpeed()

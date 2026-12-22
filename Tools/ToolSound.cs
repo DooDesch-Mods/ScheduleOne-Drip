@@ -9,14 +9,22 @@ sealed class ToolSound
     public readonly AudioSource Source;
     float level;
 
-    public ToolSound(GameObject tool, AudioClip clip)
+    public ToolSound(GameObject tool, AudioClip clip, bool loop = true)
     {
         Source = tool.AddComponent<AudioSource>();
         Source.playOnAwake = false;
         Source.clip = clip;
-        Source.loop = true;
+        Source.loop = loop;
         controller = tool.AddComponent<AudioSourceController>();
         controller.SetBaseVolume(0);
+    }
+
+    // Plays the clip once from its start.
+    public void Hit(float gain)
+    {
+        controller.SetBaseVolume(gain);
+        Source.Stop();
+        Source.Play();
     }
 
     public void Update(bool playing, float gain, float fade, float dt)

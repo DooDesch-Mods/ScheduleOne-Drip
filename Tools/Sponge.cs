@@ -6,21 +6,13 @@ namespace Drip;
 public sealed partial class Mod
 {
     static readonly Color Mint = new(.17f, .91f, .77f);
-    GameObject sponge, foam;
+    GameObject sponge;
     bool wiping;
     ToolSound scrub;
     float sudsUntil, nextFoam;
     float compression;
     readonly List<Color32> picked = new();
-    readonly List<Bubble> bubbles = new();
-    Mesh foamMesh;
-    struct Bubble
-    {
-        public Vector3 Position, Velocity;
-        public float Life, Size;
-        public Color Ink;
-        public bool Flying;
-    }
+    Puffs suds;
 
     void Wipe(Hit h)
     {
@@ -47,6 +39,8 @@ public sealed partial class Mod
 
     void Foam(Hit h, int steps)
     {
+        suds ??= CreateSuds();
+        var bubbles = suds.Items;
         bool clean = picked.Count == 0;
         nextFoam = Time.time + Mathf.Lerp(.145f, .032f, glide);
         var across = Vector3.Cross(h.Normal, Mathf.Abs(h.Normal.y) < .95f ? Vector3.up : Vector3.forward).normalized;
@@ -68,7 +62,7 @@ public sealed partial class Mod
                 float size = j == 0 ? .015f + Range(.005f) : .006f + Range(.0038f);
                 var tint = Color.Lerp(pigment, Color.white, j == 0 ? .08f : j == 1 ? .34f : .8f);
                 tint.a = clean ? .8f : 1;
-                bubbles.Add(new Bubble
+                bubbles.Add(new Puff
                 {
                     Position = rim.Point + rim.Normal * (size + .001f) + across * Range(.012f) + up * Range(.012f),
                     Velocity = airborne ? edge * Range(.12f) + rim.Normal * .16f + Vector3.up * .12f :
@@ -76,7 +70,7 @@ public sealed partial class Mod
                     Life = airborne ? .42f + Range(.09f) : .86f + Range(.26f),
                     Size = size,
                     Ink = tint,
-                    Flying = airborne
+                    Falls = airborne
                 });
             }
         }
@@ -132,63 +126,20 @@ public sealed partial class Mod
         PlacePad(camera, pressed, hit, dt);
     }
 
-    readonly List<Vector3> corners = new();
-    readonly List<Vector2> coords = new();
-    readonly List<Color32> shades = new();
-    readonly List<int> faces = new();
-    void UpdateFoam(Transform camera, float dt)
+    Puffs CreateSuds()
     {
-        if (bubbles.Count == 0) { if (foam != null && foam.activeSelf) foam.SetActive(false); return; }
-        if (foam == null)
+        var material = new Material(Shader.Find("Sprites/Default"));
+        var tex = Texture(64, (x, y) =>
         {
-            foam = new GameObject("Drip suds");
-            foamMesh = new Mesh { name = "Drip suds" };
-            foamMesh.MarkDynamic();
-            foam.AddComponent<MeshFilter>().sharedMesh = foamMesh;
-            var material = new Material(Shader.Find("Sprites/Default"));
-            var tex = Texture(64, (x, y) =>
-            {
-                float r = new Vector2(x - .5f, y - .5f).magnitude * 2;
-                float gleam = new Vector2(x - .34f, y - .69f).magnitude;
-                float edge = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.58f, .92f, r));
-                float highlight = Mathf.Clamp01(1 - gleam * 6);
-                return new Color(1, 1, 1, Mathf.Clamp01((1 - r) * 14) * Mathf.Clamp01(.29f + edge * .65f + highlight * 1.6f));
-            });
-            material.mainTexture = tex;
-            modelAssets.Add(tex); modelAssets.Add(material); modelAssets.Add(foamMesh);
-            var renderer = foam.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.sortingOrder = 32766;
-        }
-        foam.SetActive(true);
-        corners.Clear(); coords.Clear(); shades.Clear(); faces.Clear();
-        var right = camera.right; var up = camera.up;
-        for (int i = bubbles.Count - 1; i >= 0; i--)
-        {
-            var b = bubbles[i];
-            b.Life -= dt;
-            if (b.Life <= 0) { bubbles.RemoveAt(i); continue; }
-            if (b.Flying) b.Velocity += Vector3.down * dt * 1.14f;
-            b.Position += b.Velocity * dt;
-            bubbles[i] = b;
-            float fade = Mathf.Clamp01(b.Life * 6);
-            var x = right * (b.Size * fade); var y = up * (b.Size * fade);
-            int k = corners.Count;
-            corners.Add(b.Position - x - y); corners.Add(b.Position - x + y);
-            corners.Add(b.Position + x + y); corners.Add(b.Position + x - y);
-            coords.Add(Vector2.zero); coords.Add(Vector2.up); coords.Add(Vector2.one); coords.Add(Vector2.right);
-            var color = b.Ink; color.a *= fade;
-            for (int j = 0; j < 4; j++) shades.Add(color);
-            faces.Add(k); faces.Add(k + 1); faces.Add(k + 2);
-            faces.Add(k); faces.Add(k + 2); faces.Add(k + 3);
-        }
-        foamMesh.Clear();
-        if (corners.Count == 0) return;
-        foamMesh.vertices = corners.ToArray();
-        foamMesh.uv = coords.ToArray();
-        foamMesh.colors32 = shades.ToArray();
-        foamMesh.triangles = faces.ToArray();
-        foamMesh.RecalculateBounds();
+            float r = new Vector2(x - .5f, y - .5f).magnitude * 2;
+            float gleam = new Vector2(x - .34f, y - .69f).magnitude;
+            float edge = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.58f, .92f, r));
+            float highlight = Mathf.Clamp01(1 - gleam * 6);
+            return new Color(1, 1, 1, Mathf.Clamp01((1 - r) * 14) * Mathf.Clamp01(.29f + edge * .65f + highlight * 1.6f));
+        });
+        material.mainTexture = tex;
+        modelAssets.Add(tex); modelAssets.Add(material);
+        return new Puffs("Drip suds", material, false);
     }
 
     void ReleaseSponge()
@@ -196,11 +147,11 @@ public sealed partial class Mod
         ReleaseDrag();
         reach = glide = compression = pressSpeed = 0;
         lastSurface = null;
-        bubbles.Clear();
+        suds?.Dispose();
+        suds = null;
         scrub = null;
         sudsUntil = 0;
-        if (foam != null) Object.Destroy(foam);
         if (sponge != null) Object.Destroy(sponge);
-        foam = sponge = null;
+        sponge = null;
     }
 }

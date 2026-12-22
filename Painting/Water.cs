@@ -7,7 +7,7 @@ sealed partial class Paint
 {
     const float Lifetime = 20;
     static Il2CppAssetBundle filmBundle;
-    static Shader filmShader;
+    static Shader filmShader, glossShader;
     Material film;
     bool waterFailed;
     public void Contact(Vector3 point, float pressure)
@@ -25,7 +25,7 @@ sealed partial class Paint
         public List<Vector2> times;
         public float LastWet;
         public bool retimed;
-        public readonly record struct Spot(Mark Mark, int Start, int End);
+        public readonly record struct Spot(Mark Mark, int Start, int End, Stroke Owner = null);
         public List<Spot> Spots;
 
         public bool Refresh(Mark mark, Vector3 scale, float now, out bool renewed)
@@ -37,23 +37,37 @@ sealed partial class Paint
                 if (Vector3.Scale(s.Mark.Point - mark.Point, scale).sqrMagnitude > .0036f ||
                    Vector3.Dot(s.Mark.Normal, mark.Normal) < .85f) continue;
                 if (now - times[s.Start].x < .8f) return true;
-                for (int j = s.Start; j < s.End; j++) times[j] = new Vector2(now, 0);
+                Time(s, now);
                 LastWet = now;
-                renewed = retimed = true;
+                renewed = true;
                 return true;
             }
             return false;
         }
 
+        public void Time(Spot spot, float now)
+        {
+            for (int i = spot.Start; i < spot.End; i++) times[i] = new Vector2(now, 0);
+            retimed = true;
+        }
+
         public bool AddWater(Mark mark, float now)
         {
-            int start = pos.Count;
             if (!Stamper.Build(Surface, mark)) return false;
-            Stamp(mark);
-            Spots.Add(new Spot(mark, start, pos.Count));
-            while (times.Count < pos.Count) times.Add(new Vector2(now, 0));
+            AddSpot(mark, now, null, 1);
             LastWet = now;
             return true;
+        }
+
+        // Uses what Stamper cut out for the mark. The film covers this share of the mark's radius.
+        public void AddSpot(Mark mark, float now, Stroke owner, float share)
+        {
+            int start = pos.Count;
+            Stamp(mark);
+            Spots.Add(new Spot(mark, start, pos.Count, owner));
+            while (times.Count < pos.Count) times.Add(new Vector2(now, 0));
+            if (share == 1) return;
+            for (int i = start; i < uv.Count; i++) uv[i] = new Vector2(.5f + (uv[i].x - .5f) / share, .5f + (uv[i].y - .5f) / share);
         }
     }
 
@@ -70,6 +84,7 @@ sealed partial class Paint
                 stream.CopyTo(bytes);
                 filmBundle ??= Il2CppAssetBundleManager.LoadFromMemory(bytes.ToArray());
                 filmShader = filmBundle.LoadAsset<Shader>("Assets/Film.shader");
+                glossShader = filmBundle.LoadAsset<Shader>("Assets/Gloss.shader");
                 if (filmShader == null || !filmShader.isSupported) throw new InvalidDataException("Unsupported water shader");
             }
             film = new Material(filmShader);
