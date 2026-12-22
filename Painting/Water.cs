@@ -7,7 +7,7 @@ sealed partial class Paint
 {
     const float Lifetime = 20;
     static Il2CppAssetBundle filmBundle;
-    static Shader filmShader;
+    static Shader filmShader, inkShader;
     Material film;
     bool waterFailed;
     public void Contact(Vector3 point, float pressure)
@@ -22,9 +22,9 @@ sealed partial class Paint
 
     sealed partial class Batch
     {
-        public List<Vector2> times;
+        readonly List<Vector2> times = new();
         public float LastWet;
-        public bool retimed;
+        bool retimed;
         public readonly record struct Spot(Mark Mark, int Start, int End);
         public List<Spot> Spots;
 
@@ -37,21 +37,26 @@ sealed partial class Paint
                 if (Vector3.Scale(s.Mark.Point - mark.Point, scale).sqrMagnitude > .0036f ||
                    Vector3.Dot(s.Mark.Normal, mark.Normal) < .85f) continue;
                 if (now - times[s.Start].x < .8f) return true;
-                for (int j = s.Start; j < s.End; j++) times[j] = new Vector2(now, 0);
+                Time(s, now);
                 LastWet = now;
-                renewed = retimed = true;
+                renewed = true;
                 return true;
             }
             return false;
         }
 
+        void Time(Spot spot, float now)
+        {
+            for (int i = spot.Start; i < spot.End; i++) times[i] = new Vector2(now, 0);
+            retimed = true;
+        }
+
         public bool AddWater(Mark mark, float now)
         {
-            int start = pos.Count;
             if (!Stamper.Build(Surface, mark)) return false;
-            Stamp(mark);
+            int start = pos.Count;
+            Stamp(mark, now);
             Spots.Add(new Spot(mark, start, pos.Count));
-            while (times.Count < pos.Count) times.Add(new Vector2(now, 0));
             LastWet = now;
             return true;
         }
@@ -70,6 +75,7 @@ sealed partial class Paint
                 stream.CopyTo(bytes);
                 filmBundle ??= Il2CppAssetBundleManager.LoadFromMemory(bytes.ToArray());
                 filmShader = filmBundle.LoadAsset<Shader>("Assets/Film.shader");
+                inkShader = filmBundle.LoadAsset<Shader>("Assets/Paint.shader");
                 if (filmShader == null || !filmShader.isSupported) throw new InvalidDataException("Unsupported water shader");
             }
             film = new Material(filmShader);
@@ -113,7 +119,7 @@ sealed partial class Paint
         }
         if (dest == null)
         {
-            dest = new Batch(surface, film, -1, true, null) { times = new(), Spots = new(), LastWet = now };
+            dest = new Batch(surface, film, -1, null) { Spots = new(), LastWet = now };
             water.Add(dest);
         }
         if (!dest.AddWater(m, now)) return false;

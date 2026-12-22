@@ -70,6 +70,7 @@ public sealed partial class Mod
     {
         if (spraying) Sweep(ray.origin, ray.direction, previous.Distance, dt);
         else lastAim = ray.direction;
+        Mist(ray.origin + ray.direction.normalized * 2, null, Radius(2), dt);
         Pause();
     }
 
@@ -97,6 +98,8 @@ public sealed partial class Mod
                     Color = Ink
                 });
         }
+        Splatter(hit, radius, dt);
+        Mist(hit.Point, hit.Normal, radius, dt);
         previous = hit;
         spraying = true;
     }

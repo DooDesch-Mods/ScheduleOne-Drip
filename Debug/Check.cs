@@ -13,6 +13,7 @@ namespace Drip;
 public sealed partial class Mod
 {
     bool autoHold, autoPress, autoPalette;
+    int BubbleCount => suds?.Items.Count ?? 0;
     string autoClick;
     Vector2 autoAim;
     object checking;
@@ -33,16 +34,21 @@ public sealed partial class Mod
             "old" => CheckOld(),
             "wipe" => CheckWipe(),
             "speed" => CheckSpeed(),
+            "juice" => CheckJuice(),
+            "burst" => CheckBurst(parts.Skip(2).Select(p => float.Parse(p, System.Globalization.CultureInfo.InvariantCulture)).ToArray()),
             "materials" => CheckMaterials(parts.Length > 2 ? parts[2] : ""),
             "menu" => CheckMenu(parts.Length > 2 ? parts[2] : "on"),
             "clear" => CheckClear(),
             "digest" => CheckDigest(),
             "rejoin" => CheckRejoin(),
+            "heart" => DrawHeart(parts.Skip(2).Select(p => float.Parse(p, System.Globalization.CultureInfo.InvariantCulture)).ToArray()),
+            "wet" => CheckWet(),
+            "recent" => CheckRecent(),
             _ => null
         };
         if (run == null)
         {
-            MelonLogger.Msg("[Check] names: aim looks cover passes undo piece reload old wipe speed clear digest rejoin materials [name] menu [on|off] click [normal|glow|new|delete]");
+            MelonLogger.Msg("[Check] names: aim looks cover passes undo piece reload old wipe speed juice burst [pitch] [hue] [glow] heart [size yaw pitch cap hue saturation value glow seconds] wet recent clear digest rejoin materials [name] menu [on|off] click [normal|glow|new|delete|1-8]");
             return;
         }
         if (checking != null) MelonCoroutines.Stop(checking);
@@ -151,6 +157,14 @@ public sealed partial class Mod
         float limit = Time.time + 20;
         while (paint.Count < count && Time.time < limit) yield return null;
         Verdict(paint.Count == count, $"joined again, strokes {count} -> {paint.Count}");
+        Verdict(paint.WetCount == 0, $"paint from before is dry, {paint.WetCount} wet marks");
+    }
+
+    // Right after another player sprayed.
+    IEnumerator CheckWet()
+    {
+        Verdict(paint.WetCount > 0, $"{paint.WetCount} wet marks from the other player");
+        yield break;
     }
 
     IEnumerator CheckAim()
@@ -385,6 +399,140 @@ public sealed partial class Mod
         TakeBack(false);
     }
 
+    int MistCount => (mist?.Items.Count ?? 0) + (neon?.Items.Count ?? 0);
+
+    IEnumerator Pass(float seconds)
+    {
+        for (float end = Time.time + seconds; Time.time < end;) yield return null;
+    }
+
+    // What the can does besides painting: shaking, kick, mist, specks and the shine of fresh paint.
+    IEnumerator CheckJuice()
+    {
+        var ready = Ready();
+        while (ready.MoveNext()) yield return ready.Current;
+        var (oldCap, oldHue, oldGlow) = (cap, hue, glow);
+        (cap, glow) = (1, false);
+        var wait = Pass(1);
+        while (wait.MoveNext()) yield return wait.Current;
+        int before = knocks;
+        hue = Mathf.Repeat(hue + .4f, 1);
+        wait = Pass(1);
+        while (wait.MoveNext()) yield return wait.Current;
+        Verdict(knocks - before is >= 5 and <= 8, $"new color shakes the can, {knocks - before} knocks");
+        Verdict(MistCount == 0 && paint.WetCount == 0, $"at rest {MistCount} mist, {paint.WetCount} wet marks");
+
+        int strokes = paint.Count, marks = specks, pigment = paint.Pigment, most = 0;
+        float back = 0;
+        for (float start = Time.time; Time.time < start + 2;)
+        {
+            autoAim = new Vector2(Mathf.Sin((Time.time - start) * 3) * 8, -4);
+            autoPress = true;
+            yield return null;
+            back = Mathf.Min(back, kick);
+            most = Math.Max(most, MistCount);
+        }
+        Verdict(back is < -.003f and > -.03f, $"kick {back * 1000:F1} mm");
+        Verdict(most is > 20 and <= 200, $"up to {most} mist");
+        Verdict(specks - marks > 5, $"{specks - marks} specks");
+        Verdict(hiss.Source.isPlaying && hiss.Source.clip == mists[cap], $"hiss {hiss.Source.clip.name} at {hiss.Source.volume:F3}");
+        Verdict(paint.CanBeWet, "the wet paint shader is loaded");
+        Verdict(paint.WetCount > 5, $"{paint.WetCount} wet marks");
+        autoPress = false;
+        wait = Pass(1.2f);
+        while (wait.MoveNext()) yield return wait.Current;
+        Verdict(MistCount == 0 && !hiss.Source.isPlaying, $"after release {MistCount} mist, hiss {hiss.Source.isPlaying}");
+        wait = Pass(7);
+        while (wait.MoveNext()) yield return wait.Current;
+        Verdict(paint.WetCount == 0, $"dry after 8 s, {paint.WetCount} wet marks");
+        Verdict(paint.Count == strokes + 1, $"one stroke with its specks, {paint.Count - strokes}");
+        TakeBack(false);
+        Verdict(paint.Pigment == pigment, $"undo takes the specks too, pigment {paint.Pigment} of {pigment}");
+        (cap, hue, glow) = (oldCap, oldHue, oldGlow);
+    }
+
+    // Sprays nine colors, takes an older one back in the menu and reads the list again after loading.
+    IEnumerator CheckRecent()
+    {
+        var ready = Ready();
+        while (ready.MoveNext()) yield return ready.Current;
+        var old = (cap, hue, saturation, value, glow);
+        (cap, saturation, value) = (1, .8f, .9f);
+        var sprayed = new List<Paint.Shade>();
+        for (int i = 0; i < 9; i++)
+        {
+            (hue, glow) = (i / 9f, i % 3 == 1);
+            var stroke = Stroke(new Vector2(-8 + i * 2, -4), new Vector2(-8 + i * 2, 0), .15f);
+            while (stroke.MoveNext()) yield return stroke.Current;
+            var release = Release();
+            while (release.MoveNext()) yield return release.Current;
+            sprayed.Insert(0, new Paint.Shade(Ink, Look));
+        }
+        sprayed.RemoveAt(8);
+        Verdict(paint.Recent().SequenceEqual(sprayed), $"{paint.Recent().Count} colors, newest first");
+        autoPalette = true;
+        yield return null;
+        yield return null;
+        autoClick = "5";
+        for (float limit = Time.time + 2; autoClick != null && Time.time < limit;) yield return null;
+        yield return null;
+        Verdict(new Paint.Shade(Ink, Look) == sprayed[4], $"click brings {sprayed[4]} back, now {new Paint.Shade(Ink, Look)}");
+        autoPalette = false;
+        yield return null;
+        yield return null;
+        var again = Stroke(new Vector2(-8, 4), new Vector2(8, 4), .3f);
+        while (again.MoveNext()) yield return again.Current;
+        var stop = Release();
+        while (stop.MoveNext()) yield return stop.Current;
+        var picked = sprayed[4];
+        sprayed.RemoveAt(4);
+        sprayed.Insert(0, picked);
+        Verdict(paint.Recent().SequenceEqual(sprayed), "sprayed again, it moves to the front once");
+        paint.Flush();
+        paint.Save();
+        string folder = Path.GetDirectoryName(paint.FilePath);
+        paint.Dispose();
+        paint = new Paint(folder);
+        Verdict(paint.Recent().SequenceEqual(sprayed), $"{paint.Recent().Count} colors after loading");
+        (cap, hue, saturation, value, glow) = old;
+    }
+
+    // Sprays a heart for pictures. Size, yaw and pitch are degrees seen from the player.
+    IEnumerator DrawHeart(float[] o)
+    {
+        var ready = Ready();
+        while (ready.MoveNext()) yield return ready.Current;
+        (cap, hue, saturation, value, glow) = ((int)o[3], o[4], o[5], o[6], o[7] > 0);
+        for (float t = 0; t < 1; t += Time.deltaTime / o[8])
+        {
+            float a = t * Mathf.PI * 2, sin = Mathf.Sin(a);
+            float up = 13 * Mathf.Cos(a) - 5 * Mathf.Cos(2 * a) - 2 * Mathf.Cos(3 * a) - Mathf.Cos(4 * a);
+            autoAim = new Vector2(o[1] + sin * sin * sin * o[0], o[2] - up / 16 * o[0]);
+            autoPress = true;
+            yield return null;
+        }
+        var release = Release();
+        while (release.MoveNext()) yield return release.Current;
+    }
+
+    // Keeps spraying for ten seconds, long enough to take a picture of it.
+    IEnumerator CheckBurst(float[] options)
+    {
+        float pitch = options.Length > 0 ? options[0] : -6;
+        if (options.Length > 1) hue = options[1];
+        glow = options.Length > 2 && options[2] > 0;
+        var ready = Ready();
+        while (ready.MoveNext()) yield return ready.Current;
+        MelonLogger.Msg("[Check] spraying");
+        for (float start = Time.time; Time.time < start + 10;)
+        {
+            float t = Time.time - start;
+            autoAim = new Vector2(Mathf.Sin(t * 2) * 12, pitch + t);
+            autoPress = true;
+            yield return null;
+        }
+    }
+
     IEnumerator CheckSpeed()
     {
         Surfaces.GatherMs = Surfaces.ReadMs = 0;
@@ -459,13 +607,14 @@ public sealed partial class Mod
     }
 
     // Stands in for the mouse in DrawTools: one frame of a held button over the named control.
-    void CheckMouse(Rect[] controls, ref Vector2 mouse, ref bool click)
+    void CheckMouse(Rect[] controls, Func<int, Rect> colors, ref Vector2 mouse, ref bool click)
     {
         if (autoClick == null || !autoPalette) return;
         int i = Array.IndexOf(new[] { "normal", "glow", "new", "delete" }, autoClick);
+        bool color = int.TryParse(autoClick, out int slot);
         autoClick = null;
-        if (i < 0) { MelonLogger.Warning("[Check] click: normal, glow, new or delete"); return; }
-        mouse = controls[i].center;
+        if (i < 0 && !color) { MelonLogger.Warning("[Check] click: normal, glow, new, delete or 1 to 8"); return; }
+        mouse = (color ? colors(slot - 1) : controls[i]).center;
         click = true;
         MelonLogger.Msg("[Check] clicked");
     }

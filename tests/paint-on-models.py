@@ -27,6 +27,7 @@ PLACES = {  # name: player position, yaw
 }
 CHECKS = [  # check, place
     ("speed", "payphone"),
+    ("juice", "barn wall"),
     ("aim", "payphone"),
     ("aim", "motel door"),
     ("aim", "storage lockers"),
@@ -38,6 +39,7 @@ CHECKS = [  # check, place
     ("wipe", "payphone"),
     ("wipe", "barn wall"),
     ("old", "storage lockers"),
+    ("recent", "barn wall"),
     ("clear", "barn wall"),
     ("looks", "barn wall"),
     ("cover", "payphone"),

@@ -10,7 +10,6 @@ public sealed partial class Mod
     GameObject can;
     Transform nozzle;
     ToolSound hiss;
-    AudioClip clip;
     Material accent;
     Texture2D spectrum, mix, ring;
     PlayerCamera picker;
@@ -119,25 +118,16 @@ public sealed partial class Mod
         var materials = new[]{wrap,Lacquer(new Color(.82f,.85f,.94f),.65f,.58f),
             Lacquer(new Color(.14f,.10f,.24f),.5f),accent,Lacquer(new Color(1,.95f,.8f),.33f)};
         LoadTool("Drip.mesh", can.transform, nozzle, materials);
-        var samples = new float[22050];
-        float prev = 0;
-        for (int i = 0; i < samples.Length; i++)
-        {
-            float s = (float)random.NextDouble() - .5f;
-            samples[i] = (s - prev * .8f) * .43f;
-            prev = s;
-        }
-        clip = AudioClip.Create("Drip mist", samples.Length, 1, 22050, false);
-        if (!clip.SetData(samples, 0)) LoggerInstance.Warning("Drip hiss audio unavailable");
-        hiss = new ToolSound(can, clip);
+        CreateSounds();
     }
 
     void ReleaseCan()
     {
         ReleaseSponge();
+        ReleaseFeel();
         foreach (var asset in modelAssets) if (asset != null) Object.Destroy(asset);
         modelAssets.Clear();
-        foreach (Object o in new Object[] { can, clip, mix, ring, spectrum })
+        foreach (Object o in new Object[] { can, mix, ring, spectrum })
             if (o != null) Object.Destroy(o);
         can = null;
         lastHue = -1;
@@ -145,15 +135,13 @@ public sealed partial class Mod
 
     void UpdateCan(Transform camera, bool down, float dt)
     {
-        if (can == null) CreateCan(camera);
-        if (!can.activeSelf) can.SetActive(true);
+        bool drawn = can == null;
+        if (drawn) CreateCan(camera);
+        if (!can.activeSelf) { can.SetActive(true); drawn = true; }
+        if (drawn) Shake();
         accent.color = Ink;
-        float bob = .002f * Mathf.Sin(Time.time * 3);
-        can.transform.localPosition = new Vector3(.164f, -.139f + bob, .309f);
-        can.transform.localRotation = Quaternion.Euler(down ? 12 : 5, 23, 14);
-        nozzle.localPosition = Vector3.up * (down ? -.003f : 0);
-        hiss.Source.pitch = 1.15f - cap * .13f;
-        hiss.Update(down, .22f * pressure, 3, dt);
+        MoveCan(down, dt);
+        SoundCan(down, dt);
     }
 
     GUIStyle fill;
@@ -206,13 +194,13 @@ public sealed partial class Mod
             return;
         }
         if (spectrum == null) spectrum = Texture(128, (x, y) => Color.HSVToRGB(1 - y, 1, 1));
-        float left = cx - 150, top = cy - 213;
-        Fill(new Rect(left - 16, top - 16, 332, 426), new Color(.045f, .05f, .07f, .97f));
+        float left = cx - 150, top = cy - 232;
+        Fill(new Rect(left - 16, top - 16, 332, 464), new Color(.045f, .05f, .07f, .97f));
         GUI.Label(new Rect(left, top, 230, 25), "DRIP     /     " + L10n.T(caps[cap]));
         Fill(new Rect(left + 242, top, 58, 20), Ink);
         var square = new Rect(left, top + 34, 258, 198);
         var hues = new Rect(left + 270, top + 34, 30, 198);
-        var flow = new Rect(left, top + 250, 300, 22);
+        var flow = new Rect(left, top + 288, 300, 22);
         Vector2 mouse = Event.current.mousePosition;
         bool click = Input.GetMouseButton(0);
 #if DEBUG
@@ -220,11 +208,11 @@ public sealed partial class Mod
 #endif
         var choices = new[]
         {
-            new Rect(left, top + 326, 147, 29), new Rect(left + 153, top + 326, 147, 29),
-            new Rect(left, top + 365, 147, 29), new Rect(left + 153, top + 365, 147, 29)
+            new Rect(left, top + 364, 147, 29), new Rect(left + 153, top + 364, 147, 29),
+            new Rect(left, top + 403, 147, 29), new Rect(left + 153, top + 403, 147, 29)
         };
 #if DEBUG
-        CheckMouse(choices, ref mouse, ref click);
+        CheckMouse(choices, i => RecentSlot(left, top + 246, i), ref mouse, ref click);
 #endif
         bool pressed = click && drag == 0;
         if (!click) drag = 0;
@@ -235,6 +223,7 @@ public sealed partial class Mod
             value = 1 - Mathf.Clamp01((mouse.y - square.y) / square.height);
         }
         if (drag == 2) hue = Mathf.Clamp01((mouse.y - hues.y) / hues.height);
+        RecentColors(left, top + 246, mouse, pressed);
         if (drag == 3) pressure = Mathf.Clamp((mouse.x - left) / 300, .08f, 1);
         if (lastHue != hue)
         {
@@ -251,7 +240,7 @@ public sealed partial class Mod
         GUI.Box(flow, L10n.T("Flow   {0}%", Mathf.RoundToInt(pressure * 100)));
         for (int i = 0; i < 3; i++)
         {
-            var button = new Rect(left + 102 * i, top + 287, 96, 29);
+            var button = new Rect(left + 102 * i, top + 325, 96, 29);
             if (drag == 4 && button.Contains(mouse)) cap = i;
             GUI.Box(button, L10n.T(caps[i]));
             if (cap == i) Fill(new Rect(button.x, button.yMax, 96, 3), Ink);
@@ -264,6 +253,28 @@ public sealed partial class Mod
             if (glow == (i == 1)) Fill(new Rect(button.x, button.yMax, 147, 3), Ink);
         }
         PieceButtons(choices[2], choices[3], mouse, pressed);
+    }
+
+    List<Paint.Shade> recent = new();
+    static Rect RecentSlot(float left, float top, int i) => new(left + i * 38, top, 34, 28);
+
+    // The colors sprayed last. Glow paint has a ring in its field.
+    void RecentColors(float left, float top, Vector2 mouse, bool pressed)
+    {
+        for (int i = 0; i < Paint.RecentCount; i++)
+        {
+            var slot = RecentSlot(left, top, i);
+            if (i >= recent.Count) { Fill(slot, new Color(.1f, .11f, .14f)); continue; }
+            var shade = recent[i];
+            if (pressed && slot.Contains(mouse))
+            {
+                Color.RGBToHSV(shade.Color, out hue, out saturation, out value);
+                glow = shade.Glow;
+            }
+            Fill(slot, shade.Color);
+            if (shade.Glow) Fill(new Rect(slot.center.x - 8, slot.center.y - 8, 16, 16), shade.Color.grayscale > .6f ? Color.black : Color.white, ring);
+            if (new Paint.Shade(Ink, Look) == shade) Fill(new Rect(slot.x, slot.yMax + 2, slot.width, 3), Color.white);
+        }
     }
 
     void PieceButtons(Rect start, Rect delete, Vector2 mouse, bool pressed)

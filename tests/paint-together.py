@@ -34,9 +34,12 @@ def run(game, check):
 
 def finish_character(game):
     """A client's first visit starts in the character creator, where no tool can be held."""
-    for _ in range(20):
+    opened = False
+    for _ in range(45):
         answer = game.call("ui_click", {"query": "Topbar/Next", "index": 0})
-        if not answer.get("ok"):
+        if answer.get("ok"):
+            opened = True
+        elif opened:
             # The intro fades out before the player can hold anything.
             if game.call("ui_click", {"query": "Finalize/Done", "index": 0}).get("ok"):
                 time.sleep(8)
@@ -54,6 +57,7 @@ def main():
     parser.add_argument("--host", required=True)
     parser.add_argument("--client", required=True)
     parser.add_argument("--shots", action="store_true")
+    parser.add_argument("--only", help="comma separated checks, for example cover,rejoin")
     args = parser.parse_args()
     games = {"host": Game(args.host), "client": Game(args.client)}
     failed = passed = 0
@@ -64,6 +68,8 @@ def main():
         # Clearing is a console command that only empties the machine it runs on.
         run(game, "clear")
     for who, check, place in STEPS:
+        if args.only and check not in args.only.split(","):
+            continue
         if place != last:
             for offset, game in enumerate(games.values()):
                 # Side by side, so neither blocks the other.
@@ -80,6 +86,13 @@ def main():
         if not any(line.startswith("done") for line in lines):
             print("   FAIL no end of the check in the log")
             failed += 1
+        if check == "cover":
+            other = games["host" if who == "client" else "client"]
+            time.sleep(1)
+            for line in run(other, "wet"):
+                print("   other side: " + line)
+                passed += line.startswith("PASS")
+                failed += line.startswith("FAIL")
         # The network sends a few packets per frame, so both sides get time to agree.
         end = time.time() + 20
         while True:
