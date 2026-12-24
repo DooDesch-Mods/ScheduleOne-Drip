@@ -1,3 +1,4 @@
+using DooDesch.Compat;
 using Il2CppScheduleOne.ItemFramework;
 using Il2CppScheduleOne.UI.Shop;
 using UnityEngine;
@@ -6,7 +7,8 @@ namespace Drip;
 
 public sealed partial class Mod
 {
-    static readonly string[] HardwareStores = { "Handy Hank's Hardware", "Dan's Hardware" };
+    // Shop codes are the same in every game language, shop names are translated from 0.4.8 on.
+    static readonly string[] HardwareStores = { "handy_hanks", "dans_hardware" };
     readonly List<S1API.Items.ItemDefinition> goods = new();
     bool listed;
     float nextShop;
@@ -20,7 +22,12 @@ public sealed partial class Mod
         nextShop = Time.unscaledTime + 3;
         try
         {
-            var shops = HardwareStores.Select(S1API.Shops.ShopManager.GetShopByName).Where(shop => shop != null).ToArray();
+            var windows = new List<ShopInterface>();
+            foreach (var window in ShopInterface.AllShops)
+                if (window != null && HardwareStores.Contains(GameCompat.Get<string>(window, "ShopCode"))) windows.Add(window);
+            // S1API finds a shop by its name only, so it gets the name the game shows right now.
+            var shops = windows.Select(window => S1API.Shops.ShopManager.GetShopByName(GameCompat.Get<string>(window, "ShopName")))
+                .Where(shop => shop != null).ToArray();
             if (shops.Length == 0)
             {
                 if (first) LoggerInstance.Warning("Waiting for the hardware stores. Found " +
@@ -37,8 +44,7 @@ public sealed partial class Mod
             }
             listed = true;
 #if DEBUG
-            foreach (var shop in ShopInterface.AllShops)
-                if (shop != null && HardwareStores.Contains(shop.ShopName)) hardware = shop;
+            hardware = windows.LastOrDefault();
 #endif
         }
         catch (Exception ex)
