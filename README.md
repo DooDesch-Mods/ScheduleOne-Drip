@@ -4,6 +4,8 @@
 
 **Download:** [Nexus Mods](https://www.nexusmods.com/schedule1/mods/3434) · [Thunderstore](https://thunderstore.io/c/schedule-i/p/DooDesch/Drip/) · [GitHub Releases](https://github.com/DooDesch-Mods/ScheduleOne-Drip/releases)
 
+> 🕕 **Updates on Thunderstore:** To avoid flooding Thunderstore with small releases, I upload there at most once a day, so it can be a bit behind. If you want the newest version right away, get it from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/3434) or [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-Drip/releases/latest).
+
 > Spray freehand graffiti on Hyland Point, let it run, and scrub it off again.
 
 ![Version](https://img.shields.io/badge/version-1.2.0-blue)
