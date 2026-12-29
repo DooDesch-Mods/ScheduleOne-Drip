@@ -1,7 +1,6 @@
 name: Build and Release on Tag
 
-# Push a tag "vX.Y.Z" and this builds Release with that version, publishes a GitHub Release, and uploads to
-# Thunderstore + Nexus. The csproj keeps its 0.0.0-dev fallback; the tag decides the version.
+# Push a tag "vX.Y.Z" and this builds Release with that version, publishes a GitHub Release, and uploads to Nexus (not Thunderstore). The csproj keeps its 0.0.0-dev fallback; the tag decides the version.
 #
 # Before the first run, set these up:
 #   - The private build-libs repo DooDesch-Mods/ScheduleOne-Workspace must contain lib/il2cpp/{game,melonloader,s1api}.
@@ -402,48 +401,8 @@ jobs:
           curl -sS -f -X POST -H "Content-Type: application/json" -d @payload.json "$WEBHOOK" \
             && echo "announced $NAME $VERSION"
 
-  thunderstore:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Download built ZIP
-        uses: actions/download-artifact@v4
-        with:
-          name: Drip
-
-      - name: Extract ZIP for Thunderstore
-        run: |
-          mkdir -p thunderstore-package
-          unzip -q "Drip_${{ needs.build.outputs.version }}.zip" -d thunderstore-package/
-
-      # The package's dependencies are the ones in thunderstore/manifest.json, the file that also ships in the
-      # zip. There is no second list in this workflow to keep in step.
-      - name: Read dependencies from thunderstore/manifest.json
-        id: manifest-deps
-        run: |
-          set -euo pipefail
-          DEPS=$(jq -r '.dependencies[]' thunderstore/manifest.json)
-          if [ -z "$DEPS" ]; then echo "::error::thunderstore/manifest.json lists no dependencies."; exit 1; fi
-          echo "Thunderstore dependencies:"; echo "$DEPS"
-          { echo "deps<<DEPS_EOF"; echo "$DEPS"; echo "DEPS_EOF"; } >> "$GITHUB_OUTPUT"
-
-      - name: Upload to Thunderstore
-        uses: GreenTF/upload-thunderstore-package@v4.3
-        with:
-          token: ${{ secrets.THUNDERSTORE_TOKEN }}
-          community: schedule-i
-          repo: thunderstore.io
-          namespace: DooDesch
-          name: Drip
-          description: Spray freehand graffiti in Schedule I, watch it drip, and scrub it off with a sponge. Saved with the game and synced in co-op.
-          version: ${{ needs.build.outputs.version }}
-          path: thunderstore-package
-          deps: ${{ steps.manifest-deps.outputs.deps }}
-          categories: |
-            Mods
+  # Thunderstore is deliberately not uploaded on a tag: at most one Thunderstore update per mod and day.
+  # The upload runs separately from the release ZIP of the latest GitHub release.
 
   nexus:
     needs: build
