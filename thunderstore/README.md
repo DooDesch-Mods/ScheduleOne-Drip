@@ -2,6 +2,8 @@
 
 > 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/drip](https://support.doodesch.de/drip).
 
+📖 **Documentation:** [docs.doodesch.de/mods/drip/](https://docs.doodesch.de/mods/drip/)
+
 > 🕕 **Updates on Thunderstore:** To avoid flooding Thunderstore with small releases, I upload there at most once a day, so it can be a bit behind. If you want the newest version right away, get it from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/3434) or [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-Drip/releases/latest).
 
 > Spray freehand graffiti on Hyland Point, let it run, and scrub it off again.
